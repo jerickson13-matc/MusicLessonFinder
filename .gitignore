@@ -42,5 +42,6 @@ build/
 /src/test/resources/geocodio.properties
 /src/main/resources/hibernate.cfg.xml
 /src/main/resources/log4j2.properties
+/src/main/resources/cognito.properties
 /logs
 /src/test/resources/database.properties

@@ -18,7 +18,6 @@ import java.util.Properties;
 
 public class Database {
 
-    // create an object of the class com.jackerickson.musiclessonfinder.test.util.Database
     private static Database instance = new Database();
 
     private Properties properties;
@@ -47,7 +46,7 @@ public class Database {
 
     }
 
-    /** get the only com.jackerickson.musiclessonfinder.test.util.Database object available
+    /** get the database instance object
      @return the single database object
      */
     public static Database getInstance() {
