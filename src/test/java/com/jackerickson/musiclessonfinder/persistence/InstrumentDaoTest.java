@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class InstrumentDaoTest {
 
-    InstrumentDao dao;
+    GenericDao<Instrument> dao;
 
     /**
      * Sets up the instrument table with fresh data
@@ -24,7 +24,7 @@ class InstrumentDaoTest {
     void setUp() {
         Database database = Database.getInstance();
         database.runSQL("cleanDB.sql");
-        dao = new InstrumentDao();
+        dao = new GenericDao<>(Instrument.class);
     }
 
     /**
