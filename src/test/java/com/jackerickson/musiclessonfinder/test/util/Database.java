@@ -8,6 +8,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Properties;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 /**
  * Provides access to the database
  * Created on 8/31/16.
@@ -17,6 +19,8 @@ import java.util.Properties;
  */
 
 public class Database {
+    private static final Logger logger =
+            LogManager.getLogger(Database.class);
 
     private static Database instance = new Database();
 
@@ -37,11 +41,9 @@ public class Database {
         try {
             properties.load (this.getClass().getResourceAsStream("/database.properties"));
         } catch (IOException ioe) {
-            System.out.println("com.jackerickson.musiclessonfinder.test.util.Database.loadProperties()...Cannot load the properties file");
-            ioe.printStackTrace();
+            logger.error("Cannot load database properties file", ioe);
         } catch (Exception e) {
-            System.out.println("com.jackerickson.musiclessonfinder.test.util.Database.loadProperties()..." + e);
-            e.printStackTrace();
+            logger.error("Error loading database properties", e);
         }
 
     }
@@ -83,7 +85,7 @@ public class Database {
             try {
                 connection.close();
             } catch (SQLException e) {
-                System.out.println("Cannot close connection" + e);
+                logger.error("Cannot close database connection", e);
             }
         }
 
@@ -119,9 +121,9 @@ public class Database {
             }
 
         } catch (SQLException se) {
-            System.out.println("SQL Exception" + se);
+            logger.error("SQL error while running {}", sqlFile, se);
         } catch (Exception e) {
-            System.out.println("Exception" + e);
+            logger.error("Error running SQL file {}", sqlFile, e);
         } finally {
             disconnect();
         }
