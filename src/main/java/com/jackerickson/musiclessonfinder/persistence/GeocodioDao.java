@@ -11,15 +11,17 @@ import javax.ws.rs.core.MediaType;
 public class GeocodioDao {
 
     private final String apiKey;
+    private final String baseUrl;
 
-    public GeocodioDao(String apiKey) {
+    public GeocodioDao(String apiKey, String baseUrl) {
         this.apiKey = apiKey;
+        this.baseUrl = baseUrl;
     }
 
     public Location getCoordinates(String zipCode) {
         Client client = ClientBuilder.newClient();
 
-        WebTarget target = client.target("https://api.geocod.io/v2/geocode")
+        WebTarget target = client.target(baseUrl)
                 .queryParam("q", zipCode)
                 .queryParam("api_key", apiKey);
 
