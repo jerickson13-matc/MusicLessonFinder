@@ -1,5 +1,6 @@
+package com.jackerickson.musiclessonfinder.persistence;
+
 import com.geocodio.Location;
-import com.jackerickson.musiclessonfinder.persistence.GeocodioDao;
 import org.junit.jupiter.api.Test;
 import com.jackerickson.musiclessonfinder.util.PropertiesLoader;
 import java.util.Properties;
