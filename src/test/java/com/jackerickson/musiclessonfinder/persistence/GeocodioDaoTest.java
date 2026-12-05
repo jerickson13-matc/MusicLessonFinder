@@ -8,9 +8,15 @@ import java.util.Properties;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-
+/**
+ * Tests the GeocodioDao REST API integration.
+ */
 public class GeocodioDaoTest implements PropertiesLoader{
 
+    /**
+     * Verifies that the Geocodio API returns the expected
+     * latitude and longitude for a known ZIP code.
+     */
     @Test
     public void testGeocodioJSON() throws Exception {
         Properties properties = loadProperties("/geocodio.properties");

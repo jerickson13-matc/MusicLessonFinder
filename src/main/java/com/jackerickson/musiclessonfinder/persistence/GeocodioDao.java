@@ -8,16 +8,31 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import javax.ws.rs.client.*;
 import javax.ws.rs.core.MediaType;
 
+/**
+ * Provides access to the Geocodio REST API to retrieve geographic coordinates from ZIP codes.
+ */
 public class GeocodioDao {
 
     private final String apiKey;
     private final String baseUrl;
 
+    /**
+     * Creates a GeocodioDao.
+     *
+     * @param apiKey the Geocodio API key
+     * @param baseUrl the Geocodio API endpoint
+     */
     public GeocodioDao(String apiKey, String baseUrl) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
     }
 
+    /**
+     * Retrieves latitude and longitude for a ZIP code.
+     *
+     * @param zipCode the ZIP code to look up
+     * @return the location containing latitude and longitude
+     */
     public Location getCoordinates(String zipCode) {
         Client client = ClientBuilder.newClient();
 
