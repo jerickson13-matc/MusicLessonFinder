@@ -7,12 +7,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import javax.ws.rs.client.*;
 import javax.ws.rs.core.MediaType;
-
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 /**
  * Provides access to the Geocodio REST API to retrieve geographic coordinates from ZIP codes.
  */
 public class GeocodioDao {
 
+    private static final Logger logger = LogManager.getLogger(GeocodioDao.class);
     private final String apiKey;
     private final String baseUrl;
 
@@ -49,7 +51,7 @@ public class GeocodioDao {
         try {
             geocodioResponse = mapper.readValue(response, GeocodioResponse.class);
         } catch (JsonProcessingException e) {
-            // TODO set up log4J
+            logger.error("Error parsing Geocodio JSON response", e);
             throw new RuntimeException(e);
         }
         return geocodioResponse.getResults().get(0).getLocation();
