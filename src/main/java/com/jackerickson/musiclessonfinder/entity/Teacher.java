@@ -2,6 +2,8 @@ package com.jackerickson.musiclessonfinder.entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents a teacher profile in Music Lesson Finder.
@@ -44,6 +46,14 @@ public class Teacher {
 
     @Column(name = "longitude", precision = 9, scale = 6)
     private BigDecimal longitude;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "teacher_instruments",
+            joinColumns = @JoinColumn(name = "teacher_id"),
+            inverseJoinColumns = @JoinColumn(name = "instrument_id")
+    )
+    private Set<Instrument> instruments = new HashSet<>();
 
     /**
      * Instantiates a new Teacher.
@@ -258,6 +268,24 @@ public class Teacher {
      */
     public void setLongitude(BigDecimal longitude) {
         this.longitude = longitude;
+    }
+
+    /**
+     * Gets the instruments the teacher teaches.
+     *
+     * @return the teacher's instruments
+     */
+    public Set<Instrument> getInstruments() {
+        return instruments;
+    }
+
+    /**
+     * Sets the instruments the teacher teaches.
+     *
+     * @param instruments the teacher's instruments
+     */
+    public void setInstruments(Set<Instrument> instruments) {
+        this.instruments = instruments;
     }
 
     @Override
