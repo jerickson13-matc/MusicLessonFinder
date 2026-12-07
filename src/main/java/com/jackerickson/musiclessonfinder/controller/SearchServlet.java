@@ -1,0 +1,89 @@
+package com.jackerickson.musiclessonfinder.controller;
+
+import com.geocodio.Location;
+import com.jackerickson.musiclessonfinder.entity.Lesson;
+import com.jackerickson.musiclessonfinder.persistence.GeocodioDao;
+import com.jackerickson.musiclessonfinder.persistence.LessonSearchDao;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * Handles music lesson searches.
+ */
+@WebServlet("/search")
+public class SearchServlet extends HttpServlet {
+
+    /**
+     * Searches for lessons and forwards the results to the JSP.
+     *
+     * @param request the HTTP request
+     * @param response the HTTP response
+     * @throws ServletException if a servlet error occurs
+     * @throws IOException if an I/O error occurs
+     */
+    @Override
+    protected void doGet(HttpServletRequest request,
+                         HttpServletResponse response)
+            throws ServletException, IOException {
+
+        String instrument = request.getParameter("instrument");
+        String zipCode = request.getParameter("zipCode");
+        String radiusString = request.getParameter("radius");
+
+        if (instrument == null || instrument.trim().isEmpty()
+                || zipCode == null || !zipCode.matches("[0-9]{5}")
+                || radiusString == null
+                || !radiusString.matches("5|10|25|50")) {
+
+            response.sendError(400, "Invalid search values.");
+            return;
+        }
+
+        instrument = instrument.trim();
+        int radius = Integer.parseInt(radiusString);
+
+        GeocodioDao geocodioDao = (GeocodioDao)
+                getServletContext().getAttribute("geocodioDao");
+
+        if (geocodioDao == null) {
+            throw new ServletException("GeocodioDao is not initialized.");
+        }
+
+        Location location;
+
+        try {
+            location = geocodioDao.getCoordinates(zipCode);
+        } catch (Exception e) {
+            throw new ServletException("Unable to look up ZIP code.", e);
+        }
+
+        if (location == null) {
+            response.sendError(400, "ZIP code not found.");
+            return;
+        }
+
+        LessonSearchDao searchDao = new LessonSearchDao();
+
+        List<Lesson> lessons = searchDao.searchLessons(
+                instrument,
+                location.getLat(),
+                location.getLng(),
+                radius
+        );
+
+        request.setAttribute("lessons", lessons);
+        request.setAttribute("instrument", instrument);
+        request.setAttribute("zipCode", zipCode);
+        request.setAttribute("radius", radius);
+
+        request.getRequestDispatcher("/results.jsp")
+                .forward(request, response);
+    }
+}
