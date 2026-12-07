@@ -10,7 +10,7 @@
 
     <!-- Navigation -->
     <div class="navbar">
-        <a href="${pageContext.request.contextPath}/">
+        <a href="<c:url value='/' />">Music Lesson Finder</a>
             Music Lesson Finder
         </a>
     </div>
@@ -27,7 +27,7 @@
         <!-- Search Section -->
         <div class="search-section">
 
-            <form action="${pageContext.request.contextPath}/search"
+            <form action="<c:url value='/search' />" method="get">
                   method="get">
 
                 <div class="search-fields">

@@ -25,7 +25,7 @@ public class LessonSearchDao {
                                       double longitude,
                                       int radiusMiles) {
 
-        // The search function for distances between two points was found here
+        // Uses MySQL's ST_Distance_Sphere() to calculate distance
         // https://dev.mysql.com/doc/refman/8.4/en/spatial-convenience-functions.html
         String sql = "SELECT l.* " +
                 "FROM lessons l " +
