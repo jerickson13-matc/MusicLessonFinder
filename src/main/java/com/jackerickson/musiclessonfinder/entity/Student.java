@@ -1,6 +1,8 @@
 package com.jackerickson.musiclessonfinder.entity;
 
 import jakarta.persistence.*;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Represents a student profile in Music Lesson Finder.
@@ -28,6 +30,14 @@ public class Student {
 
     @Column(name = "profile_picture_url", length = 500)
     private String profilePictureUrl;
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "student_instruments",
+            joinColumns = @JoinColumn(name = "student_id"),
+            inverseJoinColumns = @JoinColumn(name = "instrument_id")
+    )
+    private Set<Instrument> instruments = new HashSet<>();
 
     /**
      * Instantiates a new Student.
@@ -152,6 +162,24 @@ public class Student {
      */
     public void setProfilePictureUrl(String profilePictureUrl) {
         this.profilePictureUrl = profilePictureUrl;
+    }
+
+    /**
+     * Gets the instruments the student is interested in learning.
+     *
+     * @return the student's instruments
+     */
+    public Set<Instrument> getInstruments() {
+        return instruments;
+    }
+
+    /**
+     * Sets the instruments the student is interested in learning.
+     *
+     * @param instruments the student's instruments
+     */
+    public void setInstruments(Set<Instrument> instruments) {
+        this.instruments = instruments;
     }
 
     @Override
