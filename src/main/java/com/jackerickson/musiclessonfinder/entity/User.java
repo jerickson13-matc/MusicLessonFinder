@@ -15,6 +15,12 @@ public class User {
     @Column(name = "cognito_sub", nullable = false, unique = true, length = 64)
     private String cognitoSub;
 
+    @OneToOne(mappedBy = "user", fetch = FetchType.EAGER)
+    private Student student;
+
+    @OneToOne(mappedBy = "user", fetch = FetchType.EAGER)
+    private Teacher teacher;
+
     /**
      * Instantiates a new User.
      */
@@ -64,6 +70,42 @@ public class User {
      */
     public void setCognitoSub(String cognitoSub) {
         this.cognitoSub = cognitoSub;
+    }
+
+    /**
+     * Gets the associated student profile.
+     *
+     * @return the student profile
+     */
+    public Student getStudent() {
+        return student;
+    }
+
+    /**
+     * Sets the associated student profile.
+     *
+     * @param student the student profile
+     */
+    public void setStudent(Student student) {
+        this.student = student;
+    }
+
+    /**
+     * Gets the associated teacher profile.
+     *
+     * @return the teacher profile
+     */
+    public Teacher getTeacher() {
+        return teacher;
+    }
+
+    /**
+     * Sets the associated teacher profile.
+     *
+     * @param teacher the teacher profile
+     */
+    public void setTeacher(Teacher teacher) {
+        this.teacher = teacher;
     }
 
     @Override
