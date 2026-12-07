@@ -12,7 +12,7 @@
     <!-- Navigation -->
     <div class="navbar">
         <a href="<c:url value='/' />">Music Lesson Finder</a>
-            Music Lesson Finder
+        <a href="<c:url value='/logIn' />">Log In</a>
         </a>
     </div>
 
