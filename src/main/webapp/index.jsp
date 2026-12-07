@@ -29,7 +29,6 @@
         <div class="search-section">
 
             <form action="<c:url value='/search' />" method="get">
-                  method="get">
 
                 <div class="search-fields">
 
