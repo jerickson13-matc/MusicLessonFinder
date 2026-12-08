@@ -11,7 +11,6 @@
 
     <!-- Navigation -->
     <div class="navbar">
-        <a href="<c:url value='/' />">Music Lesson Finder</a>
         <a href="<c:url value='/logIn' />">Log In</a>
         </a>
     </div>
@@ -22,6 +21,10 @@
         <!-- Page Heading -->
         <div class="page-heading">
             <h1>Find Music Lessons Near You</h1>
+
+            <h2>Site is not fully built, use these filters for successful results</h2>
+            <p>Use Guitar as the instrument for a successful result</p>
+            <p>Use zipcode of 53703 for successful result</p>
             <p>Search for music lessons by instrument and location.</p>
         </div>
 
