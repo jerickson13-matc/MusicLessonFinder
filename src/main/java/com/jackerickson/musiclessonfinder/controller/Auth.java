@@ -113,9 +113,23 @@ public class Auth extends HttpServlet implements PropertiesLoader {
                 // Remember the database user ID after login.
                 req.getSession().setAttribute("userId", userId);
                 req.getSession().setAttribute("cognitoSub", cognitoSub);
-
                 req.setAttribute("userName",
                         jwt.getClaim("cognito:username").asString());
+
+                // New users or users who haven't completed registration
+                // need to choose an account type.
+                if (user == null || (user.getStudent() == null
+                        && user.getTeacher() == null)) {
+
+                    resp.sendRedirect(req.getContextPath() + "/chooseAccountType.jsp");
+
+                } else {
+
+                    // Returning users with profiles go to the homepage.
+                    resp.sendRedirect(req.getContextPath() + "/");
+                }
+
+                return;
 
             } catch (IOException e) {
                 logger.error("Error getting or validating the token: " + e.getMessage(), e);
