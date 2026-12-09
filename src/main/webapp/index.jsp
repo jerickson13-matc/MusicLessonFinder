@@ -11,12 +11,18 @@
 
     <!-- Navigation -->
     <div class="navbar">
-        <a href="<c:url value='/logIn' />">Log In</a>
-        </a>
     </div>
 
     <!-- Main Content -->
     <div class="container">
+    <c:choose>
+        <c:when test="${empty userName}">
+            <a href="<c:url value='/logIn' />">Log In</a>
+        </c:when>
+        <c:otherwise>
+            <h3>Welcome ${userName}</h3>
+        </c:otherwise>
+    </c:choose>
 
         <!-- Page Heading -->
         <div class="page-heading">
