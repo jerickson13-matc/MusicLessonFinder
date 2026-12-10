@@ -42,7 +42,11 @@ public class SearchServlet extends HttpServlet {
                 || radiusString == null
                 || !radiusString.matches("5|10|25|50")) {
 
-            response.sendError(400, "Invalid search values.");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("errorMessage",
+                    "Please enter a valid instrument, ZIP code, and search radius.");
+
+            request.getRequestDispatcher("/error.jsp").forward(request, response);
             return;
         }
 
