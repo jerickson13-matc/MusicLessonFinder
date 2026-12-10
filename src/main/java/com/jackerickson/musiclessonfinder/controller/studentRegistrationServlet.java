@@ -34,7 +34,9 @@ public class studentRegistrationServlet  extends HttpServlet {
         User user = userDao.getById(userId);
 
         if (user == null) {
-            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            req.setAttribute("errorMessage", "Your account could not be found. Please log in again.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
             return;
         }
 
@@ -55,8 +57,9 @@ public class studentRegistrationServlet  extends HttpServlet {
                 || (phoneNumber != null && phoneNumber.length() > 20)
                 || (profilePictureUrl != null && profilePictureUrl.length() > 500)) {
 
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "Invalid student registration information.");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("errorMessage", "Invalid student registration information. Please check your entries.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
             return;
         }
 

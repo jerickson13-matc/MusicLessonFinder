@@ -38,7 +38,9 @@ public class teacherRegistrationServlet extends HttpServlet {
         User user = userDao.getById(userId);
 
         if (user == null) {
-            resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            req.setAttribute("errorMessage", "Your account could not be found. Please log in again.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
             return;
         }
 
@@ -64,8 +66,9 @@ public class teacherRegistrationServlet extends HttpServlet {
                 || state == null || !state.trim().matches("[a-zA-Z]{2}")
                 || (profilePictureUrl != null && profilePictureUrl.length() > 500)) {
 
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "Invalid teacher registration information.");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("errorMessage", "Invalid teacher registration information. Please check your entries.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
             return;
         }
 
@@ -84,16 +87,18 @@ public class teacherRegistrationServlet extends HttpServlet {
                 int years = Integer.parseInt(yearsExperience);
 
                 if (years < 0) {
-                    resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                            "Years of experience cannot be negative.");
+                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                    req.setAttribute("errorMessage", "Years of experience cannot be negative.");
+                    req.getRequestDispatcher("/error.jsp").forward(req, resp);
                     return;
                 }
 
                 teacher.setYearsExperience(years);
 
             } catch (NumberFormatException e) {
-                resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                        "Invalid years of experience.");
+                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                req.setAttribute("errorMessage", "Please enter a valid number of years of experience.");
+                req.getRequestDispatcher("/error.jsp").forward(req, resp);
                 return;
             }
         }
@@ -103,7 +108,10 @@ public class teacherRegistrationServlet extends HttpServlet {
                 getServletContext().getAttribute("geocodioDao");
 
         if (geocodioDao == null) {
-            throw new ServletException("GeocodioDao is not initialized.");
+            resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            req.setAttribute("errorMessage", "Location lookup is temporarily unavailable.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            return;
         }
 
         // Look up the ZIP code submitted in the registration form.
@@ -112,12 +120,16 @@ public class teacherRegistrationServlet extends HttpServlet {
         try {
             location = geocodioDao.getCoordinates(zipCode);
         } catch (Exception e) {
-            throw new ServletException("Unable to look up ZIP code.", e);
+            resp.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+            req.setAttribute("errorMessage", "Unable to look up ZIP code. Please try again.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            return;
         }
 
         if (location == null) {
-            resp.sendError(HttpServletResponse.SC_BAD_REQUEST,
-                    "ZIP code not found.");
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("errorMessage", "ZIP code not found. Please check your ZIP code.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
             return;
         }
 

@@ -13,6 +13,8 @@ import javax.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.List;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 /**
  * Handles music lesson searches.
@@ -20,6 +22,7 @@ import java.util.List;
 @WebServlet("/search")
 public class SearchServlet extends HttpServlet {
 
+    private static final Logger logger = LogManager.getLogger(SearchServlet.class);
     /**
      * Searches for lessons and forwards the results to the JSP.
      *
@@ -42,7 +45,11 @@ public class SearchServlet extends HttpServlet {
                 || radiusString == null
                 || !radiusString.matches("5|10|25|50")) {
 
-            response.sendError(400, "Invalid search values.");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("errorMessage",
+                    "Please enter a valid instrument, ZIP code, and search radius.");
+
+            request.getRequestDispatcher("/error.jsp").forward(request, response);
             return;
         }
 
@@ -53,7 +60,13 @@ public class SearchServlet extends HttpServlet {
                 getServletContext().getAttribute("geocodioDao");
 
         if (geocodioDao == null) {
-            throw new ServletException("GeocodioDao is not initialized.");
+            logger.error("GeocodioDao is not initialized.");
+
+            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            request.setAttribute("errorMessage",
+                    "Location search is temporarily unavailable. Please try again later.");
+            request.getRequestDispatcher("/error.jsp").forward(request, response);
+            return;
         }
 
         Location location;
@@ -61,11 +74,20 @@ public class SearchServlet extends HttpServlet {
         try {
             location = geocodioDao.getCoordinates(zipCode);
         } catch (Exception e) {
-            throw new ServletException("Unable to look up ZIP code.", e);
+            logger.error("Unable to look up ZIP code.", e);
+
+            response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+            request.setAttribute("errorMessage",
+                    "We couldn't look up that ZIP code. Please try again.");
+            request.getRequestDispatcher("/error.jsp").forward(request, response);
+            return;
         }
 
         if (location == null) {
-            response.sendError(400, "ZIP code not found.");
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            request.setAttribute("errorMessage",
+                    "ZIP code not found. Please check your entry.");
+            request.getRequestDispatcher("/error.jsp").forward(request, response);
             return;
         }
 

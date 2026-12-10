@@ -16,3 +16,10 @@
 | 10/25/2026|Week 8 - Readings/video/Exercise|6| |
 | 10/25/2026|Checkpoint #1 Updates|2| |
 | 10/26/2026|Checkpoint #2|3| |
+|12/5/2026 |Updated files based on feedback from checkpoints|3-4| |
+|12/6/2026 |Created Entities and tests|8| |
+|12/7/2026 |Added core lesson search functionality|4| |
+|12/7/2026 |Setup cognito locally|1| |
+|12/8/2026 |Setup cognito and hosted on AWS|4| |
+|12/8/2026 |Worked on the flow from AWS login/creation to profile forms and then profile pages|6| |
+|12/9/2026 |Worked on the flow from AWS login/creation to profile forms and then profile pages|3| |

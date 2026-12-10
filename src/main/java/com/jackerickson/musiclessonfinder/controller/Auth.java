@@ -8,12 +8,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jackerickson.musiclessonfinder.auth.*;
 import com.jackerickson.musiclessonfinder.entity.User;
 import com.jackerickson.musiclessonfinder.persistence.GenericDao;
-import com.jackerickson.musiclessonfinder.util.PropertiesLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.commons.io.*;
 
-import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -40,12 +38,11 @@ import java.util.stream.Collectors;
 @WebServlet(
         urlPatterns = {"/auth"}
 )
-// TODO if something goes wrong it this process, route to an error page. Currently, errors are only caught and logged.
 /**
  * Inspired by: https://stackoverflow.com/questions/52144721/how-to-get-access-token-using-client-credentials-using-java-code
  */
 
-public class Auth extends HttpServlet implements PropertiesLoader {
+public class Auth extends HttpServlet {
     Properties properties;
     String CLIENT_ID;
     String CLIENT_SECRET;
@@ -77,7 +74,10 @@ public class Auth extends HttpServlet implements PropertiesLoader {
         String authCode = req.getParameter("code");
 
         if (authCode == null) {
-            //TODO forward to an error page or back to the login
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("errorMessage", "Unable to complete login. No authorization code was received.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            return;
         } else {
             HttpRequest authRequest = buildAuthRequest(authCode);
             try {
@@ -133,15 +133,18 @@ public class Auth extends HttpServlet implements PropertiesLoader {
 
             } catch (IOException e) {
                 logger.error("Error getting or validating the token: " + e.getMessage(), e);
-                //TODO forward to an error page
+                resp.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+                req.setAttribute("errorMessage", "Unable to communicate with Cognito. Please try again.");
+                req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                return;
             } catch (InterruptedException e) {
                 logger.error("Error getting token from Cognito oauth url " + e.getMessage(), e);
-                //TODO forward to an error page
+                resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                req.setAttribute("errorMessage", "Login service is temporarily unavailable. Please try again.");
+                req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                return;
             }
         }
-        RequestDispatcher dispatcher = req.getRequestDispatcher("index.jsp");
-        dispatcher.forward(req, resp);
-
     }
 
     /**
@@ -184,20 +187,30 @@ public class Auth extends HttpServlet implements PropertiesLoader {
         String keyId = tokenHeader.getKid();
         String alg = tokenHeader.getAlg();
 
-        // todo pick proper key from the two - it just so happens that the first one works for my case
         // Use Key's N and E
-        BigInteger modulus = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(jwks.getKeys().get(0).getN()));
-        BigInteger exponent = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(jwks.getKeys().get(0).getE()));
+        // Select the correct key using the token's key ID.
+        KeysItem key;
 
-        // TODO the following is "happy path", what if the exceptions are caught?
+        if (keyId.equals(jwks.getKeys().get(0).getKid())) {
+            key = jwks.getKeys().get(0);
+        } else if (keyId.equals(jwks.getKeys().get(1).getKid())) {
+            key = jwks.getKeys().get(1);
+        } else {
+            throw new IOException("No matching Cognito key found.");
+        }
+        BigInteger modulus = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(key.getN()));
+        BigInteger exponent = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(key.getE()));
+
         // Create a public key
         PublicKey publicKey = null;
         try {
             publicKey = KeyFactory.getInstance("RSA").generatePublic(new RSAPublicKeySpec(modulus, exponent));
         } catch (InvalidKeySpecException e) {
             logger.error("Invalid Key Error " + e.getMessage(), e);
+            throw new IOException("Unable to create Cognito public key.", e);
         } catch (NoSuchAlgorithmException e) {
             logger.error("Algorithm Error " + e.getMessage(), e);
+            throw new IOException("Unable to create Cognito public Key.", e);
         }
 
         // get an algorithm instance
@@ -217,10 +230,6 @@ public class Auth extends HttpServlet implements PropertiesLoader {
         logger.debug("here's the username: " + userName);
 
         logger.debug("here are all the available claims: " + jwt.getClaims());
-
-        // TODO decide what you want to do with the info!
-        // for now, I'm just returning username for display back to the browser
-
         return jwt;
     }
 
@@ -278,24 +287,24 @@ public class Auth extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Read in the cognito props file and get/set the client id, secret, and required urls
-     * for authenticating a user.
+     * Retrieves Cognito configuration loaded during application startup.
+     *
+     * @throws ServletException if Cognito properties are unavailable
      */
-    // TODO This code appears in a couple classes, consider using a startup servlet similar to adv java project
-    private void loadProperties() {
-        try {
-            properties = loadProperties("/cognito.properties");
-            CLIENT_ID = properties.getProperty("client.id");
-            CLIENT_SECRET = properties.getProperty("client.secret");
-            OAUTH_URL = properties.getProperty("oauthURL");
-            LOGIN_URL = properties.getProperty("loginURL");
-            REDIRECT_URL = properties.getProperty("redirectURL");
-            REGION = properties.getProperty("region");
-            POOL_ID = properties.getProperty("poolId");
-        } catch (IOException ioException) {
-            logger.error("Cannot load properties..." + ioException.getMessage(), ioException);
-        } catch (Exception e) {
-            logger.error("Error loading properties" + e.getMessage(), e);
+    private void loadProperties() throws ServletException{
+
+        properties = (Properties) getServletContext().getAttribute("cognitoProperties");
+
+        if (properties == null) {
+            throw new ServletException("Cognito properties were not initialized");
         }
+
+        CLIENT_ID = properties.getProperty("client.id");
+        CLIENT_SECRET = properties.getProperty("client.secret");
+        OAUTH_URL = properties.getProperty("oauthURL");
+        LOGIN_URL = properties.getProperty("loginURL");
+        REDIRECT_URL = properties.getProperty("redirectURL");
+        REGION = properties.getProperty("region");
+        POOL_ID = properties.getProperty("poolId");
     }
 }

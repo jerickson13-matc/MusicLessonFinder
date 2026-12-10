@@ -21,126 +21,86 @@
 - [x] Implement Log4J2
 - [x] Push all Checkpoint 2 work to GitHub
 
-## Week 9 - Checkpoint 3
-
-### User Stories: Sign Up, Sign In, Password Reset
-- [ ] Create AWS Cognito user pool
-- [ ] Configure Cognito hosted login, signup, and password reset
-- [ ] Configure Cognito app client and callback URLs
-- [ ] Add login and logout links to the application
-- [ ] Implement authentication callback handling
-- [ ] Validate authentication tokens
-- [ ] Connect authenticated users to application user records
-- [ ] Test signup, login, logout, and password reset
-
-### JSP and com.jackerickson.musiclessonfinder.test.util.Database Integration
-- [ ] Create `InstrumentServlet` to retrieve instruments using `InstrumentDao`
-- [ ] Create `instruments.jsp` to display instruments from MySQL
-- [ ] Test JSP and Hibernate integration
+### Database, Hibernate, and Testing
+- [x] Create Hibernate entities for all database tables
+- [x] Implement reusable `GenericDao` CRUD operations
+- [x] Set up a separate MySQL test database
+- [x] Run DAO tests successfully (39 passed)
+- [ ] Add tests for new features as they are completed
 
 ### AWS Deployment
-- [ ] Research AWS hosting requirements
-- [ ] Set up AWS server (EC2 with Tomcat, if approved)
-- [ ] Create MySQL database on AWS (RDS or course-provided database)
-- [ ] Configure database security groups and connections
-- [ ] Configure production database and Hibernate settings
-- [ ] Configure Cognito settings for deployed application
-- [ ] Build WAR file using Maven
-- [ ] Deploy application to AWS server
-- [ ] Test database connection, JSP, and authentication on AWS
-- [ ] Add deployed application URL to student repository
-- [ ] Push Checkpoint 3 work to GitHub
+- [x] Set up AWS Elastic Beanstalk with Tomcat
+- [x] Set up AWS RDS MySQL database
+- [x] Build and deploy the application to AWS
+- [x] Test database connection and lesson search on AWS
+- [ ] Deploy and test the final application on AWS
 
-**Checkpoint 3 Due: Week 9**
+### AWS Cognito Authentication
+- [x] Set up AWS Cognito user pool and app client
+- [x] Configure login, signup, and callback URLs
+- [x] Implement authentication using `LogIn.java` and `Auth.java`
+- [x] Connect Cognito accounts to MySQL users
+- [x] Store user sessions and test login
+- [ ] Add and test logout and password reset
 
-## Week 10 - Teacher Profiles
+### Lesson Search and Geocodio
+- [x] Create `GeocodioDao.java` and supporting classes
+- [x] Set up Geocodio API integration
+- [x] Create `SearchServlet.java` and search form
+- [x] Search lessons by instrument, ZIP code, and radius
+- [x] Display matching lessons in `results.jsp`
+- [x] Save teacher coordinates using Geocodio
 
-### User Stories: Create Teacher Profile, Edit Teacher Profile
-- [ ] Create `Teacher` and `Location` entities
-- [ ] Create `TeacherDao` and `LocationDao`
-- [ ] Implement CRUD operations for teacher profiles
-- [ ] Create `TeacherServlet` to handle profile requests
-- [ ] Create `teacherForm.jsp` for creating and editing profiles
-- [ ] Add fields for bio, experience, and location
-- [ ] Associate teacher profiles with authenticated Cognito users
-- [ ] Add form validation
-- [ ] Write DAO unit tests
-- [ ] Update weekly reflection
+### Student and Teacher Registration
+- [x] Create `chooseAccountType.jsp`
+- [x] Create `RegisterServlet.java` to display registration forms
+- [x] Create Student and Teacher registration JSPs
+- [x] Create Student and Teacher registration servlets
+- [x] Save registration information using `GenericDao`
+- [x] Test both registration processes successfully
 
-## Week 11 - Lesson Management
+### Student Profile
+- [ ] Create `StudentProfileServlet.java`
+- [ ] Display student information in `studentProfile.jsp`
+- [ ] Add Edit Profile button and update functionality
+- [ ] Display saved and enrolled lessons
+- [ ] Allow students to remove saved lessons and withdraw
+- [ ] Test Student profile functionality
 
-### User Stories: Add Lesson, Edit Lesson, Delete Lesson
-- [ ] Create `Lesson` entity with teacher and instrument relationships
-- [ ] Create `LessonDao` with CRUD operations
-- [ ] Create `LessonServlet` to handle lesson management
-- [ ] Create `lessonForm.jsp` for adding and editing lessons
-- [ ] Create `teacherDashboard.jsp` to display a teacher's lessons
-- [ ] Implement create, update, and delete functionality
-- [ ] Ensure teachers can only modify their own lessons
-- [ ] Add validation for lesson fields
-- [ ] Write DAO unit tests
-- [ ] Update weekly reflection
+### Teacher Profile
+- [ ] Create `TeacherProfileServlet.java`
+- [ ] Display teacher information in `teacherProfile.jsp`
+- [ ] Add Edit Profile button and update functionality
+- [ ] Display lessons created by the teacher
+- [ ] Add Create Lesson button
+- [ ] Test Teacher profile functionality
 
-## Week 12 - Lesson Search and External API
+### Teacher Lesson Creation and Management
+- [ ] Create `lessonForm.jsp` for lesson creation
+- [ ] Create `LessonServlet.java` to save lessons
+- [ ] Connect lessons to the logged-in teacher
+- [ ] Validate lesson information
+- [ ] Allow teachers to edit and delete lessons
+- [ ] Test lesson creation and management
 
-### User Stories: Search by Instrument, Search by Location
-- [ ] Research ZIP code REST APIs and document selected API
-- [ ] Test Zippopotam.us API responses
-- [ ] Create `ZipCodeService` to call the external API using Java
-- [ ] Parse latitude and longitude from JSON responses
-- [ ] Store teacher location coordinates in MySQL
-- [ ] Create `SearchServlet` to handle search requests
-- [ ] Create `search.jsp` with instrument and ZIP code fields
-- [ ] Add instrument filtering to `LessonDao`
-- [ ] Display matching lessons on the search page
-- [ ] Test API integration and search functionality
-- [ ] Update weekly reflection
+### Student Lesson Saving and Enrollment
+- [ ] Add Save Lesson and Sign Up buttons to search results
+- [ ] Create `SaveLessonServlet.java`
+- [ ] Create `EnrollmentServlet.java`
+- [ ] Display saved and enrolled lessons on Student profiles
+- [ ] Implement removing saved lessons and withdrawing
+- [ ] Test saving and enrollment functionality
 
-## Week 13 - Radius Search and Sorting
+### Bootstrap and Web Application Layout
+- [ ] Add Bootstrap to JSP pages
+- [ ] Style navigation, forms, profiles, and lesson results
+- [ ] Make the application mobile-friendly
+- [ ] Test page layouts and navigation
 
-### User Stories: Filter by Distance, Sort Search Results
-- [ ] Add radius dropdown to `search.jsp`
-- [ ] Implement distance calculations using MySQL
-- [ ] Update `LessonDao` to filter results by distance
-- [ ] Add sorting by distance and price
-- [ ] Update `SearchServlet` to process search filters
-- [ ] Display lesson results with distance and pricing
-- [ ] Test search queries and filtering
-- [ ] Update weekly reflection
-
-## Week 14 - Teacher and Lesson Details
-
-### User Stories: View Teacher Profile, View Lesson Details
-- [ ] Create `teacherProfile.jsp` to display teacher information
-- [ ] Create `lessonDetails.jsp` to display lesson information
-- [ ] Create or update servlets to retrieve individual teacher and lesson records
-- [ ] Display teacher bio, experience, and available lessons
-- [ ] Display lesson instrument, price, duration, and description
-- [ ] Add navigation between search results, lessons, and teacher profiles
-- [ ] Test all MVP features together
-- [ ] Fix bugs and improve page layouts
-- [ ] Update weekly reflection
-
-## Week 15 - Final Testing and Documentation
-
-- [ ] Complete end-to-end testing of MVP user stories
-- [ ] Test Cognito authentication and teacher authorization
-- [ ] Test lesson management and search functionality
-- [ ] Review Hibernate queries and error handling
-- [ ] Verify Log4j2 logging
-- [ ] Fix bugs and improve UI
-- [ ] Verify AWS deployment works correctly
-- [ ] Update README.md to describe the completed application
-- [ ] Finalize project documentation
-- [ ] Record demonstration video
-- [ ] Prepare final presentation
-- [ ] Update weekly reflection
-
-## Week 16 - Final Submission
-
-- [ ] Complete final bug fixes
-- [ ] Verify all MVP requirements are met
-- [ ] Confirm deployed application is accessible
-- [ ] Verify GitHub repository is up to date
-- [ ] Complete final reflection and time log
-- [ ] Submit final project
+### Final Testing and Submission
+- [ ] Test all application features together
+- [ ] Verify user permissions and fix remaining bugs
+- [ ] Deploy and test the completed application on AWS
+- [ ] Update README, documentation, and time log
+- [ ] Record demonstration video and prepare presentation
+- [ ] Complete final submission

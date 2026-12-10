@@ -1,6 +1,5 @@
 package com.jackerickson.musiclessonfinder.controller;
 
-import com.jackerickson.musiclessonfinder.util.PropertiesLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -19,7 +18,7 @@ import java.util.Properties;
 /** Begins the authentication process using AWS Cognito
  *
  */
-public class LogIn extends HttpServlet implements PropertiesLoader {
+public class LogIn extends HttpServlet {
     Properties properties;
     private final Logger logger = LogManager.getLogger(this.getClass());
     public static String CLIENT_ID;
@@ -33,22 +32,21 @@ public class LogIn extends HttpServlet implements PropertiesLoader {
     }
 
     /**
-     * Read in the cognito props file and get the client id and required urls
-     * for authenticating a user.
+     * Retrieves Cognito configuration loaded during application startup.
+     *
+     * @throws ServletException if Cognito properties are unavailable
      */
-    // TODO This code appears in a couple classes, consider using a startup servlet similar to adv java project
-    // 4 to do this work a single time and put the properties in the application scope
-    private void loadProperties() {
-        try {
-            properties = loadProperties("/cognito.properties");
-            CLIENT_ID = properties.getProperty("client.id");
-            LOGIN_URL = properties.getProperty("loginURL");
-            REDIRECT_URL = properties.getProperty("redirectURL");
-        } catch (IOException ioException) {
-            logger.error("Cannot load properties..." + ioException.getMessage(), ioException);
-        } catch (Exception e) {
-            logger.error("Error loading properties" + e.getMessage(), e);
+    private void loadProperties() throws ServletException {
+
+        properties = (Properties) getServletContext().getAttribute("cognitoProperties");
+
+        if (properties == null) {
+            throw new ServletException("Cognito properties were not initialized");
         }
+
+        CLIENT_ID = properties.getProperty("client.id");
+        LOGIN_URL = properties.getProperty("loginURL");
+        REDIRECT_URL = properties.getProperty("redirectURL");
     }
 
     /**
@@ -60,7 +58,11 @@ public class LogIn extends HttpServlet implements PropertiesLoader {
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        // TODO if properties weren't loaded properly, route to an error page
+        if (LOGIN_URL == null) {
+            req.setAttribute("errorMessage", "Login is temporarily unavailable.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            return;
+        }
         String url = LOGIN_URL + "?response_type=code&client_id=" + CLIENT_ID + "&redirect_uri=" + REDIRECT_URL;
         resp.sendRedirect(url);
     }

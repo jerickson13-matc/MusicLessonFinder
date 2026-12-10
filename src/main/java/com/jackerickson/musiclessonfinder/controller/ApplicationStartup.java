@@ -40,6 +40,10 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
 
             getServletContext().setAttribute("geocodioDao", dao);
 
+            // Cognito properties
+            Properties cognitoProperties = loadProperties("/cognito.properties");
+            getServletContext().setAttribute("cognitoProperties", cognitoProperties);
+
             logger.info("Application startup complete");
 
         } catch (Exception e) {

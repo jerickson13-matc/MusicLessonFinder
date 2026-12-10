@@ -54,6 +54,11 @@ public class GeocodioDao {
             logger.error("Error parsing Geocodio JSON response", e);
             throw new RuntimeException(e);
         }
+        if (geocodioResponse == null
+                || geocodioResponse.getResults() == null
+                || geocodioResponse.getResults().isEmpty()) {
+            return null;
+        }
         return geocodioResponse.getResults().get(0).getLocation();
     }
 }
