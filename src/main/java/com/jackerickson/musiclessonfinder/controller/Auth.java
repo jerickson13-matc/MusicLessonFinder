@@ -12,7 +12,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.commons.io.*;
 
-import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -39,7 +38,6 @@ import java.util.stream.Collectors;
 @WebServlet(
         urlPatterns = {"/auth"}
 )
-// TODO if something goes wrong it this process, route to an error page. Currently, errors are only caught and logged.
 /**
  * Inspired by: https://stackoverflow.com/questions/52144721/how-to-get-access-token-using-client-credentials-using-java-code
  */
@@ -76,7 +74,10 @@ public class Auth extends HttpServlet {
         String authCode = req.getParameter("code");
 
         if (authCode == null) {
-            //TODO forward to an error page or back to the login
+            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("errorMessage", "Unable to complete login. No authorization code was received.");
+            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            return;
         } else {
             HttpRequest authRequest = buildAuthRequest(authCode);
             try {
@@ -132,15 +133,18 @@ public class Auth extends HttpServlet {
 
             } catch (IOException e) {
                 logger.error("Error getting or validating the token: " + e.getMessage(), e);
-                //TODO forward to an error page
+                resp.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+                req.setAttribute("errorMessage", "Unable to communicate with Cognito. Please try again.");
+                req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                return;
             } catch (InterruptedException e) {
                 logger.error("Error getting token from Cognito oauth url " + e.getMessage(), e);
-                //TODO forward to an error page
+                resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                req.setAttribute("errorMessage", "Login service is temporarily unavailable. Please try again.");
+                req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                return;
             }
         }
-        RequestDispatcher dispatcher = req.getRequestDispatcher("index.jsp");
-        dispatcher.forward(req, resp);
-
     }
 
     /**
@@ -183,20 +187,30 @@ public class Auth extends HttpServlet {
         String keyId = tokenHeader.getKid();
         String alg = tokenHeader.getAlg();
 
-        // todo pick proper key from the two - it just so happens that the first one works for my case
         // Use Key's N and E
-        BigInteger modulus = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(jwks.getKeys().get(0).getN()));
-        BigInteger exponent = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(jwks.getKeys().get(0).getE()));
+        // Select the correct key using the token's key ID.
+        KeysItem key;
 
-        // TODO the following is "happy path", what if the exceptions are caught?
+        if (keyId.equals(jwks.getKeys().get(0).getKid())) {
+            key = jwks.getKeys().get(0);
+        } else if (keyId.equals(jwks.getKeys().get(1).getKid())) {
+            key = jwks.getKeys().get(1);
+        } else {
+            throw new IOException("No matching Cognito key found.");
+        }
+        BigInteger modulus = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(key.getN()));
+        BigInteger exponent = new BigInteger(1, org.apache.commons.codec.binary.Base64.decodeBase64(key.getE()));
+
         // Create a public key
         PublicKey publicKey = null;
         try {
             publicKey = KeyFactory.getInstance("RSA").generatePublic(new RSAPublicKeySpec(modulus, exponent));
         } catch (InvalidKeySpecException e) {
             logger.error("Invalid Key Error " + e.getMessage(), e);
+            throw new IOException("Unable to create Cognito public key.", e);
         } catch (NoSuchAlgorithmException e) {
             logger.error("Algorithm Error " + e.getMessage(), e);
+            throw new IOException("Unable to create Cognito public Key.", e);
         }
 
         // get an algorithm instance
@@ -216,10 +230,6 @@ public class Auth extends HttpServlet {
         logger.debug("here's the username: " + userName);
 
         logger.debug("here are all the available claims: " + jwt.getClaims());
-
-        // TODO decide what you want to do with the info!
-        // for now, I'm just returning username for display back to the browser
-
         return jwt;
     }
 
