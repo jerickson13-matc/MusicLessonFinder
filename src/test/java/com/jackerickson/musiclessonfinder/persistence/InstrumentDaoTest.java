@@ -1,9 +1,11 @@
 package com.jackerickson.musiclessonfinder.persistence;
 
 import com.jackerickson.musiclessonfinder.entity.Instrument;
+import com.jackerickson.musiclessonfinder.entity.Lesson;
 import com.jackerickson.musiclessonfinder.test.util.Database;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import jakarta.persistence.PersistenceException;
 
 import java.util.List;
 
@@ -86,5 +88,18 @@ class InstrumentDaoTest {
         List<Instrument> instruments = dao.getAll();
 
         assertEquals(3, instruments.size());
+    }
+
+    /**
+     * Tests that an instrument used by lessons can't be deleted.
+     */
+    @Test
+    void deleteInstrumentInUseFails() {
+        GenericDao<Lesson> lessonDao = new GenericDao<>(Lesson.class);
+
+        assertThrows(PersistenceException.class, () -> dao.delete(dao.getById(1L)));
+
+        assertNotNull(dao.getById(1L));
+        assertNotNull(lessonDao.getById(1L));
     }
 }

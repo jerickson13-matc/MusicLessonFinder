@@ -1,6 +1,7 @@
 package com.jackerickson.musiclessonfinder.persistence;
 
 import com.jackerickson.musiclessonfinder.entity.User;
+import com.jackerickson.musiclessonfinder.entity.*;
 import com.jackerickson.musiclessonfinder.test.util.Database;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -88,5 +89,46 @@ public class UserDaoTest {
         List<User> users = dao.getAll();
 
         assertEquals(6, users.size());
+    }
+
+    /**
+     * Tests that deleting a user deletes their student profile,
+     * and the student's enrollments and saved lessons.
+     */
+    @Test
+    void deleteUserDeletesStudentProfile() {
+        GenericDao<Student> studentDao = new GenericDao<>(Student.class);
+        GenericDao<Enrollment> enrollmentDao = new GenericDao<>(Enrollment.class);
+        GenericDao<SavedLesson> savedLessonDao = new GenericDao<>(SavedLesson.class);
+
+        dao.delete(dao.getById(1L));
+
+        assertNull(dao.getById(1L));
+        assertNull(studentDao.getById(1L));
+        assertNull(enrollmentDao.getById(1L));
+        assertNull(enrollmentDao.getById(2L));
+        assertNull(savedLessonDao.getById(1L));
+        assertNull(savedLessonDao.getById(2L));
+    }
+
+    /**
+     * Tests that deleting a user deletes their teacher profile and lessons,
+     * but not other teachers' lessons.
+     */
+    @Test
+    void deleteUserDeletesTeacherProfile() {
+        GenericDao<Teacher> teacherDao = new GenericDao<>(Teacher.class);
+        GenericDao<Lesson> lessonDao = new GenericDao<>(Lesson.class);
+
+        dao.delete(dao.getById(3L));
+
+        assertNull(dao.getById(3L));
+        assertNull(teacherDao.getById(1L));
+        assertNull(lessonDao.getById(1L));
+        assertNull(lessonDao.getById(2L));
+        assertNull(lessonDao.getById(4L));
+
+        // Teacher 2's lesson is not affected
+        assertNotNull(lessonDao.getById(3L));
     }
 }

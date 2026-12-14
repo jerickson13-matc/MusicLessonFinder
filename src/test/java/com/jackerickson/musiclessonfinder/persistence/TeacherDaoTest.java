@@ -2,6 +2,8 @@ package com.jackerickson.musiclessonfinder.persistence;
 
 import com.jackerickson.musiclessonfinder.entity.Teacher;
 import com.jackerickson.musiclessonfinder.entity.User;
+import com.jackerickson.musiclessonfinder.entity.Instrument;
+import com.jackerickson.musiclessonfinder.entity.Lesson;
 import com.jackerickson.musiclessonfinder.test.util.Database;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -112,5 +114,26 @@ public class TeacherDaoTest {
         List<Teacher> teachers = dao.getAll();
 
         assertEquals(3, teachers.size());
+    }
+
+    /**
+     * Tests that deleting a teacher deletes their lessons,
+     * but not the user or the instruments.
+     */
+    @Test
+    void deleteTeacherDeletesLessons() {
+        GenericDao<Lesson> lessonDao = new GenericDao<>(Lesson.class);
+        GenericDao<Instrument> instrumentDao = new GenericDao<>(Instrument.class);
+
+        dao.delete(dao.getById(1L));
+
+        assertNull(dao.getById(1L));
+        assertNull(lessonDao.getById(1L));
+        assertNull(lessonDao.getById(2L));
+        assertNull(lessonDao.getById(4L));
+
+        assertNotNull(userDao.getById(3L));
+        assertNotNull(instrumentDao.getById(1L));
+        assertNotNull(instrumentDao.getById(2L));
     }
 }
