@@ -1,7 +1,7 @@
 package com.jackerickson.musiclessonfinder.persistence;
 
 import com.jackerickson.musiclessonfinder.entity.Lesson;
-import org.hibernate.Session;
+import com.jackerickson.musiclessonfinder.entity.Instrument;
 
 import java.util.List;
 
@@ -10,9 +10,13 @@ import java.util.List;
  */
 public class LessonSearchDao {
 
+    private static final double METERS_PER_MILE = 1609.344;
+
+    private final GenericDao<Instrument> instrumentDao = new GenericDao<>(Instrument.class);
+    private final GenericDao<Lesson> lessonDao = new GenericDao<>(Lesson.class);
+
     /**
-     * Searches for active, upcoming lessons by instrument
-     * and distance from a location.
+     * Searches for lessons by instrument within a distance of a location.
      *
      * @param instrument the instrument name
      * @param latitude the search latitude
@@ -25,34 +29,23 @@ public class LessonSearchDao {
                                       double longitude,
                                       int radiusMiles) {
 
-        // Uses MySQL's ST_Distance_Sphere() to calculate distance
-        // https://dev.mysql.com/doc/refman/8.4/en/spatial-convenience-functions.html
-        String sql = "SELECT l.* " +
-                "FROM lessons l " +
-                "JOIN instruments i ON l.instrument_id = i.id " +
-                "JOIN teachers t ON l.teacher_id = t.id " +
-                "WHERE LOWER(i.name) = LOWER(:instrument) " +
-                "AND l.is_active = 1 " +
-                "AND l.start_datetime > NOW() " +
-                "AND t.latitude IS NOT NULL " +
-                "AND t.longitude IS NOT NULL " +
-                "AND ST_Distance_Sphere(" +
-                "POINT(t.longitude, t.latitude), " +
-                "POINT(:longitude, :latitude)" +
-                ") <= :radiusMeters";
+        List<Instrument> instruments = instrumentDao.getByPropertyEqual("name", instrument);
 
-        // Convert the selected distance from miles to meters for the sql search function
-        double radiusMeters = radiusMiles * 1609.344;
-
-        try (Session session = SessionFactoryProvider
-                .getSessionFactory().openSession()) {
-
-            return session.createNativeQuery(sql, Lesson.class)
-                    .setParameter("instrument", instrument)
-                    .setParameter("latitude", latitude)
-                    .setParameter("longitude", longitude)
-                    .setParameter("radiusMeters", radiusMeters)
-                    .getResultList();
+        if (instruments.isEmpty()) {
+            return List.of();
         }
+
+        List<Lesson> lessons = lessonDao.getByPropertyEqualWithinDistance(
+                "instrument",
+                instruments.get(0),
+                "teacher",
+                latitude,
+                longitude,
+                radiusMiles * METERS_PER_MILE
+        );
+        // Only return active lessons
+        lessons.removeIf(lesson -> !lesson.isActive());
+
+        return lessons;
     }
 }
