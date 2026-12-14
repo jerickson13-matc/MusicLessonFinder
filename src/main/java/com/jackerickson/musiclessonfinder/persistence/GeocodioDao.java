@@ -17,6 +17,8 @@ public class GeocodioDao {
     private static final Logger logger = LogManager.getLogger(GeocodioDao.class);
     private final String apiKey;
     private final String baseUrl;
+    private final Client client;
+    private final ObjectMapper mapper;
 
     /**
      * Creates a GeocodioDao.
@@ -27,6 +29,8 @@ public class GeocodioDao {
     public GeocodioDao(String apiKey, String baseUrl) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
+        this.client = ClientBuilder.newClient();
+        this.mapper = new ObjectMapper();
     }
 
     /**
@@ -36,15 +40,12 @@ public class GeocodioDao {
      * @return the location containing latitude and longitude
      */
     public Location getCoordinates(String zipCode) {
-        Client client = ClientBuilder.newClient();
 
         WebTarget target = client.target(baseUrl)
                 .queryParam("q", zipCode)
                 .queryParam("api_key", apiKey);
 
         String response = target.request(MediaType.APPLICATION_JSON_TYPE).get(String.class);
-
-        ObjectMapper mapper = new ObjectMapper();
 
         GeocodioResponse geocodioResponse = null;
 
