@@ -3,6 +3,7 @@ package com.jackerickson.musiclessonfinder.persistence;
 import com.jackerickson.musiclessonfinder.entity.Teacher;
 import com.jackerickson.musiclessonfinder.entity.User;
 import com.jackerickson.musiclessonfinder.test.util.Database;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -18,35 +19,15 @@ public class TeacherDaoTest {
     GenericDao<Teacher> dao;
     GenericDao<User> userDao;
 
-    long firstTeacherId;
-    long secondTeacherId;
-
     /**
      * Resets the database and creates test teachers.
      */
     @BeforeEach
     void setUp() {
-        Database.getInstance().runSQL("cleanDB.sql");
+        Database.getInstance().runSQL("cleandb.sql");
 
         dao = new GenericDao<>(Teacher.class);
         userDao = new GenericDao<>(User.class);
-
-        User firstUser = userDao.getById(1L);
-        User secondUser = userDao.getById(2L);
-
-        Teacher firstTeacher = new Teacher(firstUser, "Test Teacher One");
-        firstTeacher.setAboutMe("I teach guitar lessons.");
-        firstTeacher.setYearsExperience(5);
-        firstTeacher.setZipCode("53703");
-        firstTeacher.setCity("Madison");
-        firstTeacher.setState("WI");
-        firstTeacher.setLatitude(new BigDecimal("43.079575"));
-        firstTeacher.setLongitude(new BigDecimal("-89.378389"));
-
-        Teacher secondTeacher = new Teacher(secondUser, "Test Teacher Two");
-
-        firstTeacherId = dao.insert(firstTeacher);
-        secondTeacherId = dao.insert(secondTeacher);
     }
 
     /**
@@ -54,7 +35,7 @@ public class TeacherDaoTest {
      */
     @Test
     void getByIdSuccess() {
-        Teacher teacher = dao.getById(firstTeacherId);
+        Teacher teacher = dao.getById(1L);
 
         assertNotNull(teacher);
         assertEquals("Test Teacher One", teacher.getDisplayName());
@@ -63,13 +44,11 @@ public class TeacherDaoTest {
         assertEquals("53703", teacher.getZipCode());
         assertEquals("Madison", teacher.getCity());
         assertEquals("WI", teacher.getState());
-
         assertEquals(new BigDecimal("43.079575"), teacher.getLatitude());
         assertEquals(new BigDecimal("-89.378389"), teacher.getLongitude());
 
         assertNotNull(teacher.getUser());
-        assertEquals("test-cognito-sub-1",
-                teacher.getUser().getCognitoSub());
+        assertEquals("test-cognito-sub-3", teacher.getUser().getCognitoSub());
     }
 
     /**
@@ -77,14 +56,14 @@ public class TeacherDaoTest {
      */
     @Test
     void update() {
-        Teacher teacher = dao.getById(firstTeacherId);
+        Teacher teacher = dao.getById(1L);
 
         teacher.setDisplayName("Updated Teacher");
         teacher.setYearsExperience(10);
 
         dao.update(teacher);
 
-        Teacher updatedTeacher = dao.getById(firstTeacherId);
+        Teacher updatedTeacher = dao.getById(1L);
 
         assertEquals("Updated Teacher", updatedTeacher.getDisplayName());
         assertEquals(10, updatedTeacher.getYearsExperience().intValue());
@@ -95,7 +74,7 @@ public class TeacherDaoTest {
      */
     @Test
     void insert() {
-        User user = userDao.getById(3L);
+        User user = userDao.getById(6L);
 
         Teacher teacher = new Teacher(user, "New Teacher");
         teacher.setZipCode("53704");
@@ -109,7 +88,7 @@ public class TeacherDaoTest {
         assertNotNull(insertedTeacher);
         assertEquals("New Teacher", insertedTeacher.getDisplayName());
         assertEquals("53704", insertedTeacher.getZipCode());
-        assertEquals(user.getId(), insertedTeacher.getUser().getId());
+        assertEquals(6L, insertedTeacher.getUser().getId().longValue());
     }
 
     /**
@@ -117,12 +96,12 @@ public class TeacherDaoTest {
      */
     @Test
     void delete() {
-        Teacher teacher = dao.getById(secondTeacherId);
+        Teacher teacher = dao.getById(3L);
 
         dao.delete(teacher);
 
-        assertNull(dao.getById(secondTeacherId));
-        assertNotNull(userDao.getById(2L));
+        assertNull(dao.getById(3L));
+        assertNotNull(userDao.getById(5L));
     }
 
     /**
@@ -132,6 +111,6 @@ public class TeacherDaoTest {
     void getAll() {
         List<Teacher> teachers = dao.getAll();
 
-        assertEquals(2, teachers.size());
+        assertEquals(3, teachers.size());
     }
 }

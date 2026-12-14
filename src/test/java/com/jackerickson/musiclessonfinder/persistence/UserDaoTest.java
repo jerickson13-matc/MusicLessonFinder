@@ -22,7 +22,7 @@ public class UserDaoTest {
     @BeforeEach
     void setUp() {
         Database database = Database.getInstance();
-        database.runSQL("cleanDB.sql");
+        database.runSQL("cleandb.sql");
         dao = new GenericDao<>(User.class);
     }
 
@@ -73,11 +73,11 @@ public class UserDaoTest {
      */
     @Test
     void delete() {
-        User user = dao.getById(2L);
+        User user = dao.getById(6L);
 
         dao.delete(user);
 
-        assertNull(dao.getById(2L));
+        assertNull(dao.getById(6L));
     }
 
     /**
@@ -87,6 +87,6 @@ public class UserDaoTest {
     void getAll() {
         List<User> users = dao.getAll();
 
-        assertEquals(3, users.size());
+        assertEquals(6, users.size());
     }
 }

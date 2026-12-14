@@ -23,7 +23,7 @@ class InstrumentDaoTest {
     @BeforeEach
     void setUp() {
         Database database = Database.getInstance();
-        database.runSQL("cleanDB.sql");
+        database.runSQL("cleandb.sql");
         dao = new GenericDao<>(Instrument.class);
     }
 
@@ -73,9 +73,9 @@ class InstrumentDaoTest {
      */
     @Test
     void delete() {
-        dao.delete(dao.getById(2L));
+        dao.delete(dao.getById(3L));
 
-        assertNull(dao.getById(2L));
+        assertNull(dao.getById(3L));
     }
 
     /**

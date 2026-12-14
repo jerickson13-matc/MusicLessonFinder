@@ -18,30 +18,15 @@ public class StudentDaoTest {
     GenericDao<Student> dao;
     GenericDao<User> userDao;
 
-    long firstStudentId;
-    long secondStudentId;
-
     /**
      * Resets the database and creates test students.
      */
     @BeforeEach
     void setUp() {
-        Database.getInstance().runSQL("cleanDB.sql");
+        Database.getInstance().runSQL("cleandb.sql");
 
         dao = new GenericDao<>(Student.class);
         userDao = new GenericDao<>(User.class);
-
-        User firstUser = userDao.getById(1L);
-        User secondUser = userDao.getById(2L);
-
-        Student firstStudent = new Student(firstUser, "Test Student One");
-        firstStudent.setPhoneNumber("6085551234");
-        firstStudent.setContactEmail("student1@example.com");
-
-        Student secondStudent = new Student(secondUser, "Test Student Two");
-
-        firstStudentId = dao.insert(firstStudent);
-        secondStudentId = dao.insert(secondStudent);
     }
 
     /**
@@ -49,7 +34,7 @@ public class StudentDaoTest {
      */
     @Test
     void getByIdSuccess() {
-        Student student = dao.getById(firstStudentId);
+        Student student = dao.getById(1L);
 
         assertNotNull(student);
         assertEquals("Test Student One", student.getDisplayName());
@@ -57,8 +42,7 @@ public class StudentDaoTest {
         assertEquals("student1@example.com", student.getContactEmail());
 
         assertNotNull(student.getUser());
-        assertEquals("test-cognito-sub-1",
-                student.getUser().getCognitoSub());
+        assertEquals("test-cognito-sub-1", student.getUser().getCognitoSub());
     }
 
     /**
@@ -66,14 +50,14 @@ public class StudentDaoTest {
      */
     @Test
     void update() {
-        Student student = dao.getById(firstStudentId);
+        Student student = dao.getById(1L);
 
         student.setDisplayName("Updated Student");
         student.setPhoneNumber("6085559999");
 
         dao.update(student);
 
-        Student updatedStudent = dao.getById(firstStudentId);
+        Student updatedStudent = dao.getById(1L);
 
         assertEquals("Updated Student", updatedStudent.getDisplayName());
         assertEquals("6085559999", updatedStudent.getPhoneNumber());
@@ -84,7 +68,7 @@ public class StudentDaoTest {
      */
     @Test
     void insert() {
-        User user = userDao.getById(3L);
+        User user = userDao.getById(6L);
 
         Student student = new Student(user, "New Student");
 
@@ -96,7 +80,7 @@ public class StudentDaoTest {
 
         assertNotNull(insertedStudent);
         assertEquals("New Student", insertedStudent.getDisplayName());
-        assertEquals(user.getId(), insertedStudent.getUser().getId());
+        assertEquals(6L, insertedStudent.getUser().getId().longValue());
     }
 
     /**
@@ -104,11 +88,11 @@ public class StudentDaoTest {
      */
     @Test
     void delete() {
-        Student student = dao.getById(secondStudentId);
+        Student student = dao.getById(2L);
 
         dao.delete(student);
 
-        assertNull(dao.getById(secondStudentId));
+        assertNull(dao.getById(2L));
         assertNotNull(userDao.getById(2L));
     }
 

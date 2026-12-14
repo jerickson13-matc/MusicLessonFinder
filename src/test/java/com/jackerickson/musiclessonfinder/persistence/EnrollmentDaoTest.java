@@ -30,62 +30,11 @@ public class EnrollmentDaoTest {
      */
     @BeforeEach
     void setUp() {
-        Database.getInstance().runSQL("cleanDB.sql");
+        Database.getInstance().runSQL("cleandb.sql");
 
         dao = new GenericDao<>(Enrollment.class);
         studentDao = new GenericDao<>(Student.class);
         lessonDao = new GenericDao<>(Lesson.class);
-
-        GenericDao<User> userDao = new GenericDao<>(User.class);
-        GenericDao<Teacher> teacherDao = new GenericDao<>(Teacher.class);
-        GenericDao<Instrument> instrumentDao = new GenericDao<>(Instrument.class);
-
-        Student firstStudent = new Student(
-                userDao.getById(1L), "Test Student One"
-        );
-
-        Student secondStudent = new Student(
-                userDao.getById(2L), "Test Student Two"
-        );
-
-        studentDao.insert(firstStudent);
-        secondStudentId = studentDao.insert(secondStudent);
-
-        Teacher teacher = new Teacher(
-                userDao.getById(3L), "Test Teacher"
-        );
-
-        teacherDao.insert(teacher);
-
-        Lesson firstLesson = new Lesson(
-                teacher,
-                instrumentDao.getById(1L),
-                "Beginner Guitar",
-                new BigDecimal("45.00"),
-                LocalDateTime.of(2027, 1, 10, 14, 0),
-                60
-        );
-
-        Lesson secondLesson = new Lesson(
-                teacher,
-                instrumentDao.getById(2L),
-                "Beginner Piano",
-                new BigDecimal("50.00"),
-                LocalDateTime.of(2027, 1, 11, 15, 0),
-                45
-        );
-
-        firstLessonId = lessonDao.insert(firstLesson);
-        lessonDao.insert(secondLesson);
-
-        Enrollment firstEnrollment =
-                new Enrollment(firstStudent, firstLesson);
-
-        Enrollment secondEnrollment =
-                new Enrollment(firstStudent, secondLesson);
-
-        firstEnrollmentId = dao.insert(firstEnrollment);
-        secondEnrollmentId = dao.insert(secondEnrollment);
     }
 
     /**
@@ -93,17 +42,14 @@ public class EnrollmentDaoTest {
      */
     @Test
     void getByIdSuccess() {
-        Enrollment enrollment = dao.getById(firstEnrollmentId);
+        Enrollment enrollment = dao.getById(1L);
 
         assertNotNull(enrollment);
         assertEquals("ENROLLED", enrollment.getStatus());
         assertNotNull(enrollment.getEnrolledAt());
 
-        assertEquals("Test Student One",
-                enrollment.getStudent().getDisplayName());
-
-        assertEquals("Beginner Guitar",
-                enrollment.getLesson().getTitle());
+        assertEquals("Test Student One", enrollment.getStudent().getDisplayName());
+        assertEquals("Beginner Guitar", enrollment.getLesson().getTitle());
     }
 
     /**
@@ -111,13 +57,13 @@ public class EnrollmentDaoTest {
      */
     @Test
     void update() {
-        Enrollment enrollment = dao.getById(firstEnrollmentId);
+        Enrollment enrollment = dao.getById(1L);
 
         enrollment.setStatus("CANCELLED");
 
         dao.update(enrollment);
 
-        Enrollment updatedEnrollment = dao.getById(firstEnrollmentId);
+        Enrollment updatedEnrollment = dao.getById(1L);
 
         assertEquals("CANCELLED", updatedEnrollment.getStatus());
     }
@@ -127,8 +73,8 @@ public class EnrollmentDaoTest {
      */
     @Test
     void insert() {
-        Student student = studentDao.getById(secondStudentId);
-        Lesson lesson = lessonDao.getById(firstLessonId);
+        Student student = studentDao.getById(2L);
+        Lesson lesson = lessonDao.getById(1L);
 
         Enrollment enrollment = new Enrollment(student, lesson);
 
@@ -140,12 +86,8 @@ public class EnrollmentDaoTest {
 
         assertNotNull(insertedEnrollment);
         assertEquals("ENROLLED", insertedEnrollment.getStatus());
-
-        assertEquals(secondStudentId,
-                insertedEnrollment.getStudent().getId().longValue());
-
-        assertEquals(firstLessonId,
-                insertedEnrollment.getLesson().getId().longValue());
+        assertEquals(2L, insertedEnrollment.getStudent().getId().longValue());
+        assertEquals(1L, insertedEnrollment.getLesson().getId().longValue());
     }
 
     /**
@@ -153,11 +95,11 @@ public class EnrollmentDaoTest {
      */
     @Test
     void delete() {
-        Enrollment enrollment = dao.getById(secondEnrollmentId);
+        Enrollment enrollment = dao.getById(2L);
 
         dao.delete(enrollment);
 
-        assertNull(dao.getById(secondEnrollmentId));
+        assertNull(dao.getById(2L));
     }
 
     /**
