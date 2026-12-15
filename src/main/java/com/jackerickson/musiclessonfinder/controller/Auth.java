@@ -89,14 +89,8 @@ public class Auth extends HttpServlet {
                 GenericDao<User> userDao = new GenericDao<>(User.class);
 
                 // Look for an existing user with this Cognito sub.
-                User user = null;
-
-                for (User existingUser : userDao.getAll()) {
-                    if (cognitoSub.equals(existingUser.getCognitoSub())) {
-                        user = existingUser;
-                        break;
-                    }
-                }
+                List<User> users = userDao.getByPropertyEqual("cognitoSub", cognitoSub);
+                User user = users.isEmpty() ? null : users.get(0);
 
                 long userId;
 

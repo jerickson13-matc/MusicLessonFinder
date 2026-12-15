@@ -4,6 +4,8 @@ import com.jackerickson.musiclessonfinder.entity.Instrument;
 import com.jackerickson.musiclessonfinder.entity.Lesson;
 import com.jackerickson.musiclessonfinder.entity.Teacher;
 import com.jackerickson.musiclessonfinder.entity.User;
+import com.jackerickson.musiclessonfinder.entity.Enrollment;
+import com.jackerickson.musiclessonfinder.entity.SavedLesson;
 import com.jackerickson.musiclessonfinder.test.util.Database;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,42 +35,11 @@ public class LessonDaoTest {
      */
     @BeforeEach
     void setUp() {
-        Database.getInstance().runSQL("cleanDB.sql");
+        Database.getInstance().runSQL("cleandb.sql");
 
         dao = new GenericDao<>(Lesson.class);
         teacherDao = new GenericDao<>(Teacher.class);
-        userDao = new GenericDao<>(User.class);
         instrumentDao = new GenericDao<>(Instrument.class);
-
-        User user = userDao.getById(1L);
-
-        Teacher teacher = new Teacher(user, "Test Teacher");
-        teacherId = teacherDao.insert(teacher);
-
-        Instrument guitar = instrumentDao.getById(1L);
-        Instrument piano = instrumentDao.getById(2L);
-
-        Lesson firstLesson = new Lesson(
-                teacher,
-                guitar,
-                "Beginner Guitar",
-                new BigDecimal("45.00"),
-                LocalDateTime.of(2027, 1, 10, 14, 0),
-                60
-        );
-        firstLesson.setDescription("Introduction to guitar.");
-
-        Lesson secondLesson = new Lesson(
-                teacher,
-                piano,
-                "Beginner Piano",
-                new BigDecimal("50.00"),
-                LocalDateTime.of(2027, 1, 11, 15, 0),
-                45
-        );
-
-        firstLessonId = dao.insert(firstLesson);
-        secondLessonId = dao.insert(secondLesson);
     }
 
     /**
@@ -76,21 +47,19 @@ public class LessonDaoTest {
      */
     @Test
     void getByIdSuccess() {
-        Lesson lesson = dao.getById(firstLessonId);
+        Lesson lesson = dao.getById(1L);
 
         assertNotNull(lesson);
         assertEquals("Beginner Guitar", lesson.getTitle());
         assertEquals("Introduction to guitar.", lesson.getDescription());
         assertEquals(new BigDecimal("45.00"), lesson.getPrice());
-        assertEquals(LocalDateTime.of(2027, 1, 10, 14, 0),
-                lesson.getStartDatetime());
+        assertEquals(LocalDateTime.of(2027, 1, 10, 14, 0), lesson.getStartDatetime());
         assertEquals(60, lesson.getDurationMinutes());
         assertEquals(1, lesson.getMaxStudents());
         assertTrue(lesson.isActive());
 
         assertNotNull(lesson.getTeacher());
-        assertEquals("Test Teacher",
-                lesson.getTeacher().getDisplayName());
+        assertEquals("Test Teacher One", lesson.getTeacher().getDisplayName());
 
         assertNotNull(lesson.getInstrument());
         assertEquals("Guitar", lesson.getInstrument().getName());
@@ -101,7 +70,7 @@ public class LessonDaoTest {
      */
     @Test
     void update() {
-        Lesson lesson = dao.getById(firstLessonId);
+        Lesson lesson = dao.getById(1L);
 
         lesson.setTitle("Intermediate Guitar");
         lesson.setPrice(new BigDecimal("60.00"));
@@ -109,7 +78,7 @@ public class LessonDaoTest {
 
         dao.update(lesson);
 
-        Lesson updatedLesson = dao.getById(firstLessonId);
+        Lesson updatedLesson = dao.getById(1L);
 
         assertEquals("Intermediate Guitar", updatedLesson.getTitle());
         assertEquals(new BigDecimal("60.00"), updatedLesson.getPrice());
@@ -121,7 +90,7 @@ public class LessonDaoTest {
      */
     @Test
     void insert() {
-        Teacher teacher = teacherDao.getById(teacherId);
+        Teacher teacher = teacherDao.getById(1L);
         Instrument drums = instrumentDao.getById(3L);
 
         Lesson lesson = new Lesson(
@@ -142,7 +111,7 @@ public class LessonDaoTest {
         assertNotNull(insertedLesson);
         assertEquals("Beginner Drums", insertedLesson.getTitle());
         assertEquals("Drums", insertedLesson.getInstrument().getName());
-        assertEquals(teacherId, insertedLesson.getTeacher().getId().longValue());
+        assertEquals(1L, insertedLesson.getTeacher().getId().longValue());
     }
 
     /**
@@ -150,13 +119,13 @@ public class LessonDaoTest {
      */
     @Test
     void delete() {
-        Lesson lesson = dao.getById(secondLessonId);
+        Lesson lesson = dao.getById(3L);
 
         dao.delete(lesson);
 
-        assertNull(dao.getById(secondLessonId));
-        assertNotNull(teacherDao.getById(teacherId));
-        assertNotNull(instrumentDao.getById(2L));
+        assertNull(dao.getById(3L));
+        assertNotNull(teacherDao.getById(2L));
+        assertNotNull(instrumentDao.getById(1L));
     }
 
     /**
@@ -166,6 +135,27 @@ public class LessonDaoTest {
     void getAll() {
         List<Lesson> lessons = dao.getAll();
 
-        assertEquals(2, lessons.size());
+        assertEquals(4, lessons.size());
+    }
+
+    /**
+     * Tests that deleting a lesson deletes only its own enrollments and saved lessons.
+     */
+    @Test
+    void deleteLessonDeletesEnrollmentsAndSavedLessons() {
+        GenericDao<Enrollment> enrollmentDao = new GenericDao<>(Enrollment.class);
+        GenericDao<SavedLesson> savedLessonDao = new GenericDao<>(SavedLesson.class);
+
+        dao.delete(dao.getById(1L));
+
+        assertNull(dao.getById(1L));
+        assertNull(enrollmentDao.getById(1L));
+        assertNull(savedLessonDao.getById(1L));
+
+        // Lesson 2's enrollment and saved lesson are not affected
+        assertNotNull(enrollmentDao.getById(2L));
+        assertNotNull(savedLessonDao.getById(2L));
+
+        assertNotNull(teacherDao.getById(1L));
     }
 }

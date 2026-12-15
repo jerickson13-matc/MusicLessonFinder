@@ -31,13 +31,14 @@
 
                     <!-- Instrument Filter -->
                     <div class="form-group">
-                        <label for="instrument">Instrument</label>
-
-                        <input type="text"
-                               id="instrument"
-                               name="instrument"
-                               placeholder="Guitar, Piano, Drums..."
-                               required>
+                        <select id="instrument" name="instrument" required>
+                            <option value="">Select an instrument</option>
+                            <c:forEach var="item" items="${instruments}">
+                                <option value="<c:out value='${item.name}' />">
+                                    <c:out value="${item.name}" />
+                            </option>
+                            </c:forEach>
+                        </select>
                     </div>
 
                     <!-- ZIP Code Filter -->

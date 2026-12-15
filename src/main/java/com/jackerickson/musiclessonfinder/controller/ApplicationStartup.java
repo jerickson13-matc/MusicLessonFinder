@@ -2,6 +2,9 @@ package com.jackerickson.musiclessonfinder.controller;
 
 import com.jackerickson.musiclessonfinder.persistence.GeocodioDao;
 import com.jackerickson.musiclessonfinder.util.PropertiesLoader;
+import com.jackerickson.musiclessonfinder.entity.Instrument;
+import com.jackerickson.musiclessonfinder.persistence.GenericDao;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -43,6 +46,10 @@ public class ApplicationStartup extends HttpServlet implements PropertiesLoader 
             // Cognito properties
             Properties cognitoProperties = loadProperties("/cognito.properties");
             getServletContext().setAttribute("cognitoProperties", cognitoProperties);
+
+            // Instruments for the search dropdown
+            GenericDao<Instrument> instrumentDao = new GenericDao<>(Instrument.class);
+            getServletContext().setAttribute("instruments", instrumentDao.getAll());
 
             logger.info("Application startup complete");
 

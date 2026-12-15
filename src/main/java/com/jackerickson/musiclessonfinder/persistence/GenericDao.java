@@ -1,13 +1,13 @@
 package com.jackerickson.musiclessonfinder.persistence;
 
+import jakarta.persistence.criteria.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
-import jakarta.persistence.criteria.CriteriaBuilder;
-import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.Root;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+
 import java.util.List;
 
 /**
@@ -106,5 +106,73 @@ public class GenericDao<T> {
         session.remove(entity);
         transaction.commit();
         session.close();
+    }
+
+    /**
+     * Gets entities where a property equals the given value.
+     * sample usage: getByPropertyEqual("name", "Guitar")
+     *
+     * @param propertyName the property to search on
+     * @param value the value to match
+     * @return the matching entities
+     */
+    public List<T> getByPropertyEqual(String propertyName, Object value) {
+        Session session = getSession();
+
+        logger.debug("Searching for " + type.getSimpleName() + " with " + propertyName + " = " + value);
+
+        HibernateCriteriaBuilder builder = session.getCriteriaBuilder();
+        CriteriaQuery<T> query = builder.createQuery(type);
+        Root<T> root = query.from(type);
+        query.select(root).where(builder.equal(root.get(propertyName), value));
+        List<T> results = session.createSelectionQuery(query).getResultList();
+
+        session.close();
+        return results;
+    }
+
+    /**
+     * Gets entities where a property equals the given value and the location
+     * is within a distance of a point, using MySQL's ST_Distance_Sphere().
+     *
+     * @param propertyName the property to search on
+     * @param value the value to match
+     * @param locationProperty the property that has latitude and longitude fields, e.g. "teacher"
+     * @param latitude the search latitude
+     * @param longitude the search longitude
+     * @param radiusMeters the maximum distance in meters
+     * @return the matching entities
+     */
+    public List<T> getByPropertyEqualWithinDistance(String propertyName,
+                                                    Object value,
+                                                    String locationProperty,
+                                                    double latitude,
+                                                    double longitude,
+                                                    double radiusMeters) {
+        Session session = getSession();
+
+        logger.debug("Searching for " + type.getSimpleName() + " with " + propertyName + " = " + value
+                + " within " + radiusMeters + " meters of " + latitude + ", " + longitude);
+
+        HibernateCriteriaBuilder builder = session.getCriteriaBuilder();
+        CriteriaQuery<T> query = builder.createQuery(type);
+        Root<T> root = query.from(type);
+
+        Path<Object> location = root.get(locationProperty);
+
+        Expression<Object> locationPoint = builder.function("POINT", Object.class,
+                location.get("longitude"), location.get("latitude"));
+        Expression<Object> searchPoint = builder.function("POINT", Object.class,
+                builder.literal(longitude), builder.literal(latitude));
+        Expression<Double> distance = builder.function("ST_Distance_Sphere",
+                Double.class, locationPoint, searchPoint);
+
+        query.select(root).where(
+                builder.equal(root.get(propertyName), value),
+                builder.le(distance, radiusMeters));
+        List<T> results = session.createSelectionQuery(query).getResultList();
+
+        session.close();
+        return results;
     }
 }

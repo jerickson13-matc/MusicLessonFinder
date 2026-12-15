@@ -5,8 +5,6 @@ import com.jackerickson.musiclessonfinder.test.util.Database;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,76 +18,16 @@ public class SavedLessonDaoTest {
     GenericDao<Student> studentDao;
     GenericDao<Lesson> lessonDao;
 
-    long firstSavedLessonId;
-    long secondSavedLessonId;
-    long secondStudentId;
-    long firstLessonId;
-    long secondLessonId;
-
     /**
      * Resets the database and creates test saved lessons.
      */
     @BeforeEach
     void setUp() {
-        Database.getInstance().runSQL("cleanDB.sql");
+        Database.getInstance().runSQL("cleandb.sql");
 
         dao = new GenericDao<>(SavedLesson.class);
         studentDao = new GenericDao<>(Student.class);
         lessonDao = new GenericDao<>(Lesson.class);
-
-        GenericDao<User> userDao = new GenericDao<>(User.class);
-        GenericDao<Teacher> teacherDao = new GenericDao<>(Teacher.class);
-        GenericDao<Instrument> instrumentDao = new GenericDao<>(Instrument.class);
-
-        Student firstStudent = new Student(
-                userDao.getById(1L),
-                "Test Student One"
-        );
-
-        Student secondStudent = new Student(
-                userDao.getById(2L),
-                "Test Student Two"
-        );
-
-        studentDao.insert(firstStudent);
-        secondStudentId = studentDao.insert(secondStudent);
-
-        Teacher teacher = new Teacher(
-                userDao.getById(3L),
-                "Test Teacher"
-        );
-
-        teacherDao.insert(teacher);
-
-        Lesson firstLesson = new Lesson(
-                teacher,
-                instrumentDao.getById(1L),
-                "Beginner Guitar",
-                new BigDecimal("45.00"),
-                LocalDateTime.of(2027, 1, 10, 14, 0),
-                60
-        );
-
-        Lesson secondLesson = new Lesson(
-                teacher,
-                instrumentDao.getById(2L),
-                "Beginner Piano",
-                new BigDecimal("50.00"),
-                LocalDateTime.of(2027, 1, 11, 15, 0),
-                45
-        );
-
-        firstLessonId = lessonDao.insert(firstLesson);
-        secondLessonId = lessonDao.insert(secondLesson);
-
-        SavedLesson firstSavedLesson =
-                new SavedLesson(firstStudent, firstLesson);
-
-        SavedLesson secondSavedLesson =
-                new SavedLesson(firstStudent, secondLesson);
-
-        firstSavedLessonId = dao.insert(firstSavedLesson);
-        secondSavedLessonId = dao.insert(secondSavedLesson);
     }
 
     /**
@@ -97,18 +35,12 @@ public class SavedLessonDaoTest {
      */
     @Test
     void getByIdSuccess() {
-        SavedLesson savedLesson = dao.getById(firstSavedLessonId);
+        SavedLesson savedLesson = dao.getById(1L);
 
         assertNotNull(savedLesson);
-
-        assertEquals("Test Student One",
-                savedLesson.getStudent().getDisplayName());
-
-        assertEquals("Beginner Guitar",
-                savedLesson.getLesson().getTitle());
-
-        assertEquals(firstLessonId,
-                savedLesson.getLesson().getId().longValue());
+        assertEquals("Test Student One", savedLesson.getStudent().getDisplayName());
+        assertEquals("Beginner Guitar", savedLesson.getLesson().getTitle());
+        assertEquals(1L, savedLesson.getLesson().getId().longValue());
     }
 
     /**
@@ -116,22 +48,17 @@ public class SavedLessonDaoTest {
      */
     @Test
     void update() {
-        SavedLesson savedLesson = dao.getById(firstSavedLessonId);
-
-        Student secondStudent = studentDao.getById(secondStudentId);
+        SavedLesson savedLesson = dao.getById(1L);
+        Student secondStudent = studentDao.getById(2L);
 
         savedLesson.setStudent(secondStudent);
 
         dao.update(savedLesson);
 
-        SavedLesson updatedSavedLesson =
-                dao.getById(firstSavedLessonId);
+        SavedLesson updatedSavedLesson = dao.getById(1L);
 
-        assertEquals(secondStudentId,
-                updatedSavedLesson.getStudent().getId().longValue());
-
-        assertEquals(firstLessonId,
-                updatedSavedLesson.getLesson().getId().longValue());
+        assertEquals(2L, updatedSavedLesson.getStudent().getId().longValue());
+        assertEquals(1L, updatedSavedLesson.getLesson().getId().longValue());
     }
 
     /**
@@ -139,8 +66,8 @@ public class SavedLessonDaoTest {
      */
     @Test
     void insert() {
-        Student student = studentDao.getById(secondStudentId);
-        Lesson lesson = lessonDao.getById(secondLessonId);
+        Student student = studentDao.getById(2L);
+        Lesson lesson = lessonDao.getById(2L);
 
         SavedLesson savedLesson = new SavedLesson(student, lesson);
 
@@ -151,12 +78,9 @@ public class SavedLessonDaoTest {
         SavedLesson insertedSavedLesson = dao.getById(insertedId);
 
         assertNotNull(insertedSavedLesson);
+        assertEquals(2L, insertedSavedLesson.getStudent().getId().longValue());
+        assertEquals(2L, insertedSavedLesson.getLesson().getId().longValue());
 
-        assertEquals(secondStudentId,
-                insertedSavedLesson.getStudent().getId().longValue());
-
-        assertEquals(secondLessonId,
-                insertedSavedLesson.getLesson().getId().longValue());
     }
 
     /**
@@ -164,16 +88,13 @@ public class SavedLessonDaoTest {
      */
     @Test
     void delete() {
-        SavedLesson savedLesson = dao.getById(secondSavedLessonId);
+        SavedLesson savedLesson = dao.getById(2L);
 
         dao.delete(savedLesson);
 
-        assertNull(dao.getById(secondSavedLessonId));
-
-        // Deleting a saved lesson should not delete
-        // the associated lesson or student.
-        assertNotNull(lessonDao.getById(secondLessonId));
-        assertNotNull(studentDao.getById(secondStudentId));
+        assertNull(dao.getById(2L));
+        assertNotNull(lessonDao.getById(2L));
+        assertNotNull(studentDao.getById(1L));
     }
 
     /**
