@@ -8,10 +8,8 @@ import com.jackerickson.musiclessonfinder.persistence.GeocodioDao;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.math.BigDecimal;
 
@@ -19,34 +17,15 @@ import java.math.BigDecimal;
  * Saves new Teacher profiles to the database.
  */
 @WebServlet("/registerTeacher")
-public class teacherRegistrationServlet extends HttpServlet {
+public class TeacherRegistrationServlet extends BaseRegistrationServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        HttpSession session = req.getSession(false);
-
-        if (session == null || session.getAttribute("userId") == null) {
-            resp.sendRedirect(req.getContextPath() + "/logIn");
-            return;
-        }
-
-        Long userId = ((Number) session.getAttribute("userId")).longValue();
-
-        GenericDao<User> userDao = new GenericDao<>(User.class);
-        User user = userDao.getById(userId);
+        User user = getUserToRegister(req, resp);
 
         if (user == null) {
-            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            req.setAttribute("errorMessage", "Your account could not be found. Please log in again.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
-            return;
-        }
-
-        // Prevent users from creating another profile.
-        if (user.getStudent() != null || user.getTeacher() != null) {
-            resp.sendRedirect(req.getContextPath() + "/");
             return;
         }
 
@@ -66,9 +45,7 @@ public class teacherRegistrationServlet extends HttpServlet {
                 || state == null || !state.trim().matches("[a-zA-Z]{2}")
                 || (profilePictureUrl != null && profilePictureUrl.length() > 500)) {
 
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            req.setAttribute("errorMessage", "Invalid teacher registration information. Please check your entries.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid teacher registration information. Please check your entries.");
             return;
         }
 
@@ -87,18 +64,14 @@ public class teacherRegistrationServlet extends HttpServlet {
                 int years = Integer.parseInt(yearsExperience);
 
                 if (years < 0) {
-                    resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                    req.setAttribute("errorMessage", "Years of experience cannot be negative.");
-                    req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                    showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Years of experience cannot be negative.");
                     return;
                 }
 
                 teacher.setYearsExperience(years);
 
             } catch (NumberFormatException e) {
-                resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-                req.setAttribute("errorMessage", "Please enter a valid number of years of experience.");
-                req.getRequestDispatcher("/error.jsp").forward(req, resp);
+                showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Please enter a valid number of years of experience.");
                 return;
             }
         }
@@ -108,9 +81,7 @@ public class teacherRegistrationServlet extends HttpServlet {
                 getServletContext().getAttribute("geocodioDao");
 
         if (geocodioDao == null) {
-            resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
-            req.setAttribute("errorMessage", "Location lookup is temporarily unavailable.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            showError(req, resp, HttpServletResponse.SC_SERVICE_UNAVAILABLE, "Location lookup is temporarily unavailable.");
             return;
         }
 
@@ -120,16 +91,12 @@ public class teacherRegistrationServlet extends HttpServlet {
         try {
             location = geocodioDao.getCoordinates(zipCode);
         } catch (Exception e) {
-            resp.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
-            req.setAttribute("errorMessage", "Unable to look up ZIP code. Please try again.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            showError(req, resp, HttpServletResponse.SC_BAD_GATEWAY, "Unable to look up ZIP code. Please try again.");
             return;
         }
 
         if (location == null) {
-            resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            req.setAttribute("errorMessage", "ZIP code not found. Please check your ZIP code.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+            showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "ZIP code not found. Please check your ZIP code.");
             return;
         }
 
