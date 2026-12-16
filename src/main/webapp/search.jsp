@@ -42,6 +42,15 @@
                 </select>
             </div>
 
+             <!-- Sort -->
+             <div class="form-group">
+                <label for="sort">Sort By</label>
+                <select id="sort" name="sort">
+                    <option value="distance" ${sort == 'price' ? '' : 'selected'}>Distance</option>
+                    <option value="price" ${sort == 'price' ? 'selected' : ''}>Price (low to high)</option>
+                </select>
+             </div>
+
         </div>
 
         <!-- Search Button -->

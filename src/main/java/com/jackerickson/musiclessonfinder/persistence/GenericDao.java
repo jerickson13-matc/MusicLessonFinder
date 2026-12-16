@@ -170,6 +170,7 @@ public class GenericDao<T> {
         query.select(root).where(
                 builder.equal(root.get(propertyName), value),
                 builder.le(distance, radiusMeters));
+        query.orderBy(builder.asc(distance));
         List<T> results = session.createSelectionQuery(query).getResultList();
 
         session.close();
