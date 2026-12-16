@@ -6,18 +6,18 @@
 <%@ include file="header.jsp" %>
 <%@ include file="nav.jsp" %>
 
-        <div class="container">
-            <h1><c:out value="${pageTitle}" /></h1>
+        <div class="container my-4" style="max-width: 600px;">
+            <h1 class="text-center mb-3"><c:out value="${pageTitle}" /></h1>
 
             <c:if test="${empty teacher}">
-                <p>Complete your teacher profile to get started.</p>
+                <p class="text-center text-muted">Complete your teacher profile to get started.</p>
             </c:if>
 
-            <form action="<c:url value='/registerTeacher' />" method="post">
+            <form action="<c:url value='/registerTeacher' />" method="post" class="card card-body shadow-sm">
 
-                <div class="form-group">
-                    <label for="displayName">Display Name:</label>
-                    <input type="text"
+                <div class="mb-3">
+                    <label class="form-label" for="displayName">Display Name:</label>
+                    <input class="form-control" type="text"
                            id="displayName"
                            name="displayName"
                            value="<c:out value='${teacher.displayName}' />"
@@ -25,25 +25,25 @@
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label for="aboutMe">About Me:</label>
-                    <textarea id="aboutMe"
+                <div class="mb-3">
+                    <label class="form-label" for="aboutMe">About Me:</label>
+                    <textarea class="form-control" id="aboutMe"
                               name="aboutMe"
                               rows="4"><c:out value="${teacher.aboutMe}" /></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="yearsExperience">Years of Experience:</label>
-                    <input type="number"
+                <div class="mb-3">
+                    <label class="form-label" for="yearsExperience">Years of Experience:</label>
+                    <input class="form-control" type="number"
                            id="yearsExperience"
                            name="yearsExperience"
                            value="${teacher.yearsExperience}"
                            min="0">
                 </div>
 
-                <div class="form-group">
-                    <label for="zipCode">ZIP Code:</label>
-                    <input type="text"
+                <div class="mb-3">
+                    <label class="form-label" for="zipCode">ZIP Code:</label>
+                    <input class="form-control" type="text"
                            id="zipCode"
                            name="zipCode"
                            value="<c:out value='${teacher.zipCode}' />"
@@ -52,9 +52,9 @@
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label for="city">City:</label>
-                    <input type="text"
+                <div class="mb-3">
+                    <label class="form-label" for="city">City:</label>
+                    <input class="form-control" type="text"
                            id="city"
                            name="city"
                            value="<c:out value='${teacher.city}' />"
@@ -62,9 +62,9 @@
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label for="state">State (2-letter abbreviation):</label>
-                    <input type="text"
+                <div class="mb-3">
+                    <label class="form-label" for="state">State (2-letter abbreviation):</label>
+                    <input class="form-control" type="text"
                            id="state"
                            name="state"
                            value="<c:out value='${teacher.state}' />"
@@ -72,16 +72,16 @@
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label for="profilePictureUrl">Profile Picture URL:</label>
-                    <input type="url"
+                <div class="mb-3">
+                    <label class="form-label" for="profilePictureUrl">Profile Picture URL:</label>
+                    <input class="form-control" type="url"
                            id="profilePictureUrl"
                            name="profilePictureUrl"
                            value="<c:out value='${teacher.profilePictureUrl}' />"
                            maxlength="500">
                 </div>
 
-                <button type="submit">${empty teacher ? 'Complete Registration' : 'Save Changes'}</button>
+                <button type="submit" class="btn btn-dark w-100">${empty teacher ? 'Complete Registration' : 'Save Changes'}</button>
 
             </form>
         </div>

@@ -41,7 +41,6 @@
 - [x] Implement authentication using `LogIn.java` and `Auth.java`
 - [x] Connect Cognito accounts to MySQL users
 - [x] Store user sessions and test login
-- [ ] Add and test logout and password reset
 
 ### Lesson Search and Geocodio
 - [x] Create `GeocodioDao.java` and supporting classes
@@ -60,42 +59,42 @@
 - [x] Test both registration processes successfully
 
 ### Student Profile
-- [ ] Create `StudentProfileServlet.java`
-- [ ] Display student information in `studentProfile.jsp`
-- [ ] Add Edit Profile button and update functionality
-- [ ] Display enrolled lessons
-- [ ] Allow students to withdraw from enrolled lessons
-- [ ] Test Student profile functionality
+- [x] Create `StudentProfileServlet.java`
+- [x] Display student information in `studentProfile.jsp`
+- [x] Add Edit Profile button and update functionality
+- [x] Display enrolled lessons
+- [x] Allow students to withdraw from enrolled lessons
+- [x] Test Student profile functionality
 
 ### Teacher Profile
-- [ ] Create `TeacherProfileServlet.java`
-- [ ] Display teacher information in `teacherProfile.jsp`
-- [ ] Add Edit Profile button and update functionality
-- [ ] Display lessons created by the teacher
-- [ ] Add Create Lesson button
-- [ ] Test Teacher profile functionality
+- [x] Create `TeacherProfileServlet.java`
+- [x] Display teacher information in `teacherProfile.jsp`
+- [x] Add Edit Profile button and update functionality
+- [x] Display lessons created by the teacher
+- [x] Add Create Lesson button
+- [x] Test Teacher profile functionality
 
 ### Teacher Lesson Creation and Management
-- [ ] Create `lessonForm.jsp` for lesson creation
-- [ ] Create `LessonServlet.java` to save lessons
-- [ ] Connect lessons to the logged-in teacher
-- [ ] Validate lesson information
-- [ ] Allow teachers to edit and delete lessons
-- [ ] Test lesson creation and management
+- [x] Create `lessonForm.jsp` for lesson creation
+- [x] Create `LessonServlet.java` to save lessons
+- [x] Connect lessons to the logged-in teacher
+- [x] Validate lesson information
+- [x] Allow teachers to edit and delete lessons
+- [x] Test lesson creation and management
 
 ### Student Lesson Enrollment
-- [ ] Add Save Lesson and Sign Up buttons to search results
-- [ ] Create `SaveLessonServlet.java`
-- [ ] Create `EnrollmentServlet.java`
-- [ ] Display enrolled lessons on Student profiles
-- [ ] Implement withdrawing from enrolled lessons
-- [ ] Test saving and enrollment functionality
+- [x] Add Save Lesson and Sign Up buttons to search results
+- [x] Create `SaveLessonServlet.java`
+- [x] Create `EnrollmentServlet.java`
+- [x] Display enrolled lessons on Student profiles
+- [x] Implement withdrawing from enrolled lessons
+- [x] Test saving and enrollment functionality
 
 ### Bootstrap and Web Application Layout
-- [ ] Add Bootstrap to JSP pages
-- [ ] Style navigation, forms, profiles, and lesson results
-- [ ] Make the application mobile-friendly
-- [ ] Test page layouts and navigation
+- [x] Add Bootstrap to JSP pages
+- [x] Style navigation, forms, profiles, and lesson results
+- [x] Make the application mobile-friendly
+- [x] Test page layouts and navigation
 
 ### Final Testing and Submission
 - [ ] Test all application features together

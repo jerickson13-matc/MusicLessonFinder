@@ -1,25 +1,18 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Error - Music Lesson Finder</title>
-</head>
-<body>
-    <div class="navbar">
-        <a href="<c:url value='/' />">Music Lesson Finder</a>
-    </div>
+<c:set var="pageTitle" value="Error" />
 
-    <div class="container">
-        <h1>Something Went Wrong</h1>
+<%@ include file="header.jsp" %>
+<%@ include file="nav.jsp" %>
 
-        <p>
+    <div class="container my-5 text-center" style="max-width: 600px;">
+        <h1 class="mb-3">Something Went Wrong</h1>
+
+        <p class="text-muted mb-4">
             <c:out value="${errorMessage}"
-                   default="An unexpected error occurred. Please try again." />
+            default="An unexpected error occurred. Please try again." />
         </p>
 
-        <a href="<c:url value='/' />">Return to Home</a>
+        <a class="btn btn-dark" href="<c:url value='/' />">Return to Home</a>
     </div>
-</body>
-</html>
+<%@ include file="footer.jsp" %>

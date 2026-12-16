@@ -7,7 +7,7 @@
 
 <div class="container">
 
-    <div class="page-heading">
+    <div class="page-heading text-center mt-4">
         <h1>Find Music Lessons Near You</h1>
     </div>
 

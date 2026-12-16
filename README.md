@@ -18,8 +18,7 @@ The goal of Music Lesson Finder is to make finding local music lessons easier fo
 - **Dependency Management**
     - Maven
 - **Web Services Consumed Using Java**
-    - TBD
-      - something that converts a zipcode to latitude and longitude for the searching
+    - [Geocodio](https://www.geocod.io/) - converts ZIP codes to latitude and longitude for location-based search
 - **Backend**
     - Java
 - **Frontend**

@@ -6,53 +6,53 @@
 <%@ include file="header.jsp" %>
 <%@ include file="nav.jsp" %>
 
-    <div class="container">
-        <h1><c:out value="${pageTitle}" /></h1>
+    <div class="container my-4" style="max-width: 600px;">
+        <h1 class="text-center mb-3"><c:out value="${pageTitle}" /></h1>
 
         <c:if test="${empty student}">
-            <p>Complete your student profile to get started.</p>
+            <p class="text-center text-muted">Complete your student profile to get started.</p>
         </c:if>
 
-        <form action="<c:url value='/registerStudent' />" method="post">
+        <form action="<c:url value='/registerStudent' />" method="post" class="card card-body shadow-sm">
 
-            <div class="form-group">
-                <label for="displayName">Display Name:</label>
-                <input type="text"
-                       id="displayName"
-                       name="displayName"
-                       value="<c:out value='${student.displayName}' />"
-                       maxlength="100"
-                       required>
+            <div class="mb-3">
+                <label class="form-label" for="displayName">Display Name:</label>
+                <input class="form-control" type="text"
+                        id="displayName"
+                        name="displayName"
+                        value="<c:out value='${student.displayName}' />"
+                        maxlength="100"
+                        required>
             </div>
 
-            <div class="form-group">
-                <label for="contactEmail">Contact Email:</label>
-                <input type="email"
+            <div class="mb-3">
+                <label class="form-label" for="contactEmail">Contact Email:</label>
+                <input class="form-control" type="email"
                        id="contactEmail"
                        name="contactEmail"
                        value="<c:out value='${student.contactEmail}' />"
                        maxlength="255">
             </div>
 
-            <div class="form-group">
-                <label for="phoneNumber">Phone Number:</label>
-                <input type="tel"
+            <div class="mb-3">
+                <label class="form-label" for="phoneNumber">Phone Number:</label>
+                <input class="form-control" type="tel"
                        id="phoneNumber"
                        name="phoneNumber"
                        value="<c:out value='${student.phoneNumber}' />"
                        maxlength="20">
             </div>
 
-            <div class="form-group">
-                <label for="profilePictureUrl">Profile Picture URL:</label>
-                <input type="url"
+            <div class="mb-3">
+                <label class="form-label" for="profilePictureUrl">Profile Picture URL:</label>
+                <input class="form-control" type="url"
                        id="profilePictureUrl"
                        name="profilePictureUrl"
                        value="<c:out value='${student.profilePictureUrl}' />"
                        maxlength="500">
             </div>
 
-            <button type="submit">${empty student ? 'Complete Registration' : 'Save Changes'}</button>
+            <button type="submit" class="btn btn-dark w-100">${empty student ? 'Complete Registration' : 'Save Changes'}</button>
 
         </form>
     </div>
