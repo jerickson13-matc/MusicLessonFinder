@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Comparator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,6 +56,9 @@ public class SearchServlet extends HttpServlet {
 
         instrument = instrument.trim();
         int radius = Integer.parseInt(radiusString);
+
+        // Sort by distance unless price was chosen
+        String sort = "price".equals(request.getParameter("sort")) ? "price" : "distance";
 
         GeocodioDao geocodioDao = (GeocodioDao)
                 getServletContext().getAttribute("geocodioDao");
@@ -100,10 +104,16 @@ public class SearchServlet extends HttpServlet {
                 radius
         );
 
+        // Results come back nearest first, so only re-sort for price
+        if ("price".equals(sort)) {
+            lessons.sort(Comparator.comparing(Lesson::getPrice));
+        }
+
         request.setAttribute("lessons", lessons);
         request.setAttribute("instrument", instrument);
         request.setAttribute("zipCode", zipCode);
         request.setAttribute("radius", radius);
+        request.setAttribute("sort", sort);
 
         request.getRequestDispatcher("/results.jsp")
                 .forward(request, response);

@@ -11,13 +11,12 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Properties;
 
+/**
+ * Begins the authentication process by sending the user to the AWS Cognito hosted login page.
+ */
 @WebServlet(
         urlPatterns = {"/logIn"}
 )
-
-/** Begins the authentication process using AWS Cognito
- *
- */
 public class LogIn extends HttpServlet {
     Properties properties;
     private final Logger logger = LogManager.getLogger(this.getClass());
@@ -25,6 +24,11 @@ public class LogIn extends HttpServlet {
     public static String LOGIN_URL;
     public static String REDIRECT_URL;
 
+    /**
+     * Loads the Cognito settings needed to build the login URL.
+     *
+     * @throws ServletException if the Cognito properties were not loaded at startup
+     */
     @Override
     public void init() throws ServletException {
         super.init();
@@ -51,10 +55,11 @@ public class LogIn extends HttpServlet {
 
     /**
      * Route to the aws-hosted cognito login page.
+     *
      * @param req servlet request
      * @param resp servlet response
-     * @throws ServletException
-     * @throws IOException
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {

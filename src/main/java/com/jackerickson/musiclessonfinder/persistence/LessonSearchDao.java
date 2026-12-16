@@ -3,6 +3,7 @@ package com.jackerickson.musiclessonfinder.persistence;
 import com.jackerickson.musiclessonfinder.entity.Lesson;
 import com.jackerickson.musiclessonfinder.entity.Instrument;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -32,7 +33,7 @@ public class LessonSearchDao {
         List<Instrument> instruments = instrumentDao.getByPropertyEqual("name", instrument);
 
         if (instruments.isEmpty()) {
-            return List.of();
+            return new ArrayList<>();
         }
 
         List<Lesson> lessons = lessonDao.getByPropertyEqualWithinDistance(

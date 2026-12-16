@@ -23,3 +23,7 @@
 |12/8/2026 |Setup cognito and hosted on AWS|4| |
 |12/8/2026 |Worked on the flow from AWS login/creation to profile forms and then profile pages|6| |
 |12/9/2026 |Worked on the flow from AWS login/creation to profile forms and then profile pages|3| |
+|12/9/2026–12/10/2026| cleanup and error handling|7||
+|12/10/2026–12/13/2026|feedback: search, Auth, test data|9||
+|12/13/2026–12/14/2026|feedback: relationships, Geocodio, dropdown|6||
+|12/15/2026|Peer Review Feedback, student profile|6||
