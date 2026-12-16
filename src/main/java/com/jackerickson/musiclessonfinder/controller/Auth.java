@@ -107,6 +107,13 @@ public class Auth extends HttpServlet {
                 // Remember the database user ID after login.
                 req.getSession().setAttribute("userId", userId);
                 req.getSession().setAttribute("cognitoSub", cognitoSub);
+
+                // Remember the account type so the nav can link to the right profile.
+                if (user != null && user.getStudent() != null) {
+                    req.getSession().setAttribute("accountType", "student");
+                } else if (user != null && user.getTeacher() != null) {
+                    req.getSession().setAttribute("accountType", "teacher");
+                }
                 req.setAttribute("userName",
                         jwt.getClaim("cognito:username").asString());
 

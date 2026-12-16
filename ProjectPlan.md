@@ -25,8 +25,8 @@
 - [x] Create Hibernate entities for all database tables
 - [x] Implement reusable `GenericDao` CRUD operations
 - [x] Set up a separate MySQL test database
-- [x] Run DAO tests successfully (39 passed)
-- [ ] Add tests for new features as they are completed
+- [x] Run DAO tests successfully
+- [x] Add tests for new features as they are completed
 
 ### AWS Deployment
 - [x] Set up AWS Elastic Beanstalk with Tomcat
@@ -63,8 +63,8 @@
 - [ ] Create `StudentProfileServlet.java`
 - [ ] Display student information in `studentProfile.jsp`
 - [ ] Add Edit Profile button and update functionality
-- [ ] Display saved and enrolled lessons
-- [ ] Allow students to remove saved lessons and withdraw
+- [ ] Display enrolled lessons
+- [ ] Allow students to withdraw from enrolled lessons
 - [ ] Test Student profile functionality
 
 ### Teacher Profile
@@ -83,12 +83,12 @@
 - [ ] Allow teachers to edit and delete lessons
 - [ ] Test lesson creation and management
 
-### Student Lesson Saving and Enrollment
+### Student Lesson Enrollment
 - [ ] Add Save Lesson and Sign Up buttons to search results
 - [ ] Create `SaveLessonServlet.java`
 - [ ] Create `EnrollmentServlet.java`
-- [ ] Display saved and enrolled lessons on Student profiles
-- [ ] Implement removing saved lessons and withdrawing
+- [ ] Display enrolled lessons on Student profiles
+- [ ] Implement withdrawing from enrolled lessons
 - [ ] Test saving and enrollment functionality
 
 ### Bootstrap and Web Application Layout

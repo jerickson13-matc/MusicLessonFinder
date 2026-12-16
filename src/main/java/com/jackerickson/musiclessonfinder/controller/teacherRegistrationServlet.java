@@ -108,6 +108,8 @@ public class TeacherRegistrationServlet extends BaseRegistrationServlet {
         GenericDao<Teacher> teacherDao = new GenericDao<>(Teacher.class);
         teacherDao.insert(teacher);
 
+        req.getSession().setAttribute("accountType", "teacher");
+
         resp.sendRedirect(req.getContextPath() + "/teacherProfile.jsp");
     }
 }

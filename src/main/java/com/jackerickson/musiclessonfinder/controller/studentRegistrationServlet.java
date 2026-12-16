@@ -6,7 +6,6 @@ import com.jackerickson.musiclessonfinder.persistence.GenericDao;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -52,6 +51,8 @@ public class StudentRegistrationServlet extends BaseRegistrationServlet {
 
         GenericDao<Student> studentDao = new GenericDao<>(Student.class);
         studentDao.insert(student);
+
+        req.getSession().setAttribute("accountType", "student");
 
         resp.sendRedirect(req.getContextPath() + "/studentProfile.jsp");
     }
