@@ -14,18 +14,50 @@ import java.io.IOException;
 import java.math.BigDecimal;
 
 /**
- * Saves new Teacher profiles to the database.
+ * Creates and updates Teacher profiles.
  */
 @WebServlet("/registerTeacher")
 public class TeacherRegistrationServlet extends BaseUserServlet {
 
+    /**
+     * Shows the teacher form, filled in with the teacher's info if they already have a profile.
+     */
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        User user = getLoggedInUser(req, resp);
+
+        if (user == null) {
+            return;
+        }
+
+        // Students can't use the teacher form
+        if (user.getStudent() != null) {
+            resp.sendRedirect(req.getContextPath() + "/");
+            return;
+        }
+
+        req.setAttribute("teacher", user.getTeacher());
+        req.getRequestDispatcher("/teacherRegistration.jsp").forward(req, resp);
+    }
+
+    /**
+     * Creates a new teacher profile, or updates the existing one.
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        User user = getUserToRegister(req, resp);
+        User user = getLoggedInUser(req, resp);
 
         if (user == null) {
+            return;
+        }
+
+        // Students can't use the teacher form
+        if (user.getStudent() != null) {
+            resp.sendRedirect(req.getContextPath() + "/");
             return;
         }
 
@@ -45,12 +77,18 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
                 || state == null || !state.trim().matches("[a-zA-Z]{2}")
                 || (profilePictureUrl != null && profilePictureUrl.length() > 500)) {
 
-            showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid teacher registration information. Please check your entries.");
+            showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Invalid teacher information. Please check your entries.");
             return;
         }
 
-        Teacher teacher = new Teacher();
-        teacher.setUser(user);
+        Teacher teacher = user.getTeacher();
+        boolean isNewTeacher = teacher == null;
+
+        if (isNewTeacher) {
+            teacher = new Teacher();
+            teacher.setUser(user);
+        }
+
         teacher.setDisplayName(displayName.trim());
         teacher.setAboutMe(aboutMe);
         teacher.setZipCode(zipCode);
@@ -74,6 +112,8 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
                 showError(req, resp, HttpServletResponse.SC_BAD_REQUEST, "Please enter a valid number of years of experience.");
                 return;
             }
+        } else {
+            teacher.setYearsExperience(null);
         }
 
         // Get the existing GeocodioDao from the application context.
@@ -106,10 +146,14 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
 
         // Save the Teacher profile to the database.
         GenericDao<Teacher> teacherDao = new GenericDao<>(Teacher.class);
-        teacherDao.insert(teacher);
 
-        req.getSession().setAttribute("accountType", "teacher");
+        if (isNewTeacher) {
+            teacherDao.insert(teacher);
+            req.getSession().setAttribute("accountType", "teacher");
+        } else {
+            teacherDao.update(teacher);
+        }
 
-        resp.sendRedirect(req.getContextPath() + "/teacherProfile.jsp");
+        resp.sendRedirect(req.getContextPath() + "/teacherProfile");
     }
 }

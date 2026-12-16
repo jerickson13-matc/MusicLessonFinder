@@ -3,6 +3,7 @@ package com.jackerickson.musiclessonfinder.controller;
 import com.jackerickson.musiclessonfinder.entity.User;
 import com.jackerickson.musiclessonfinder.persistence.GenericDao;
 import com.jackerickson.musiclessonfinder.entity.Student;
+import com.jackerickson.musiclessonfinder.entity.Teacher;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
@@ -51,34 +52,6 @@ public abstract class BaseUserServlet extends HttpServlet {
     }
 
     /**
-     * Gets the logged-in user who does not have a profile yet.
-     * If there is no such user, sends them to the right page and returns null.
-     *
-     * @param req servlet request
-     * @param resp servlet response
-     * @return the user to register, or null if the request was already handled
-     * @throws ServletException if the request cannot be forwarded
-     * @throws IOException if an I/O error occurs
-     */
-    protected User getUserToRegister(HttpServletRequest req, HttpServletResponse resp)
-            throws ServletException, IOException {
-
-        User user = getLoggedInUser(req, resp);
-
-        if (user == null) {
-            return null;
-        }
-
-        // Prevent users from creating another profile
-        if (user.getStudent() != null || user.getTeacher() != null) {
-            resp.sendRedirect(req.getContextPath() + "/");
-            return null;
-        }
-
-        return user;
-    }
-
-    /**
      * Gets the logged-in user's student profile.
      * If the user is not a student, sends them to the home page and returns null.
      *
@@ -106,6 +79,33 @@ public abstract class BaseUserServlet extends HttpServlet {
     }
 
     /**
+     * Gets the logged-in user's teacher profile.
+     * If the user is not a teacher, sends them to the home page and returns null.
+     *
+     * @param req servlet request
+     * @param resp servlet response
+     * @return the teacher, or null if the request was already handled
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
+     */
+    protected Teacher getLoggedInTeacher(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        User user = getLoggedInUser(req, resp);
+
+        if (user == null) {
+            return null;
+        }
+
+        if (user.getTeacher() == null) {
+            resp.sendRedirect(req.getContextPath() + "/");
+            return null;
+        }
+
+        return user.getTeacher();
+    }
+
+    /**
      * Shows the error page with a message.
      *
      * @param req servlet request
@@ -123,5 +123,4 @@ public abstract class BaseUserServlet extends HttpServlet {
         req.setAttribute("errorMessage", message);
         req.getRequestDispatcher("/error.jsp").forward(req, resp);
     }
-
 }

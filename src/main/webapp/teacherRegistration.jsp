@@ -1,20 +1,17 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Teacher Registration - Music Lesson Finder</title>
-</head>
-<body>
-    <div class="navbar">
-            <a href="<c:url value='/' />">Music Lesson Finder</a>
-        </div>
+<c:set var="pageTitle" value="${empty teacher ? 'Teacher Registration' : 'Edit Profile'}" />
+
+<%@ include file="header.jsp" %>
+<%@ include file="nav.jsp" %>
 
         <div class="container">
-            <h1>Teacher Registration</h1>
-            <p>Complete your teacher profile to get started.</p>
+            <h1><c:out value="${pageTitle}" /></h1>
+
+            <c:if test="${empty teacher}">
+                <p>Complete your teacher profile to get started.</p>
+            </c:if>
 
             <form action="<c:url value='/registerTeacher' />" method="post">
 
@@ -23,6 +20,7 @@
                     <input type="text"
                            id="displayName"
                            name="displayName"
+                           value="<c:out value='${teacher.displayName}' />"
                            maxlength="100"
                            required>
                 </div>
@@ -31,7 +29,7 @@
                     <label for="aboutMe">About Me:</label>
                     <textarea id="aboutMe"
                               name="aboutMe"
-                              rows="4"></textarea>
+                              rows="4"><c:out value="${teacher.aboutMe}" /></textarea>
                 </div>
 
                 <div class="form-group">
@@ -39,6 +37,7 @@
                     <input type="number"
                            id="yearsExperience"
                            name="yearsExperience"
+                           value="${teacher.yearsExperience}"
                            min="0">
                 </div>
 
@@ -47,6 +46,7 @@
                     <input type="text"
                            id="zipCode"
                            name="zipCode"
+                           value="<c:out value='${teacher.zipCode}' />"
                            maxlength="5"
                            pattern="[0-9]{5}"
                            required>
@@ -57,6 +57,7 @@
                     <input type="text"
                            id="city"
                            name="city"
+                           value="<c:out value='${teacher.city}' />"
                            maxlength="100"
                            required>
                 </div>
@@ -66,6 +67,7 @@
                     <input type="text"
                            id="state"
                            name="state"
+                           value="<c:out value='${teacher.state}' />"
                            maxlength="2"
                            required>
                 </div>
@@ -75,12 +77,12 @@
                     <input type="url"
                            id="profilePictureUrl"
                            name="profilePictureUrl"
+                           value="<c:out value='${teacher.profilePictureUrl}' />"
                            maxlength="500">
                 </div>
 
-                <button type="submit">Complete Registration</button>
+                <button type="submit">${empty teacher ? 'Complete Registration' : 'Save Changes'}</button>
 
             </form>
         </div>
-</body>
-</html>
+<%@ include file="footer.jsp" %>

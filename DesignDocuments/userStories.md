@@ -10,9 +10,6 @@ As a new user, I want to create an account so that I can manage my profile and a
 #### Sign In *
 As a registered user, I want to log in so that I can access my account.
 
-#### Password Reset *
-As a registered user, I want to reset my password if I forget it.
-
 ### Music Lesson Discovery & Filtering
 
 #### Search by Instrument *
@@ -72,3 +69,8 @@ As an admin, I want to delete inappropriate or outdated lesson listings so that 
 
 #### Admin Manage Teacher Profiles
 As an admin, I want to manage teacher profiles so that I can remove inappropriate or misleading information.
+
+### Teacher Features
+
+#### View Enrolled Students
+As a teacher, I want to see which students have signed up for each of my lessons, along with their contact information, so that I can reach them before the lesson.

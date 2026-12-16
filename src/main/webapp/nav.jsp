@@ -7,7 +7,7 @@
             <a href="<c:url value='/studentProfile' />">My Profile</a>
         </c:when>
         <c:when test="${sessionScope.accountType == 'teacher'}">
-            <a href="<c:url value='/teacherProfile.jsp' />">My Profile</a>
+            <a href="<c:url value='/teacherProfile' />">My Profile</a>
         </c:when>
         <c:when test="${not empty sessionScope.userId}">
             <a href="<c:url value='/chooseAccountType.jsp' />">Finish Registration</a>
