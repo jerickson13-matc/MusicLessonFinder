@@ -41,6 +41,10 @@
                             <p>Date and Time: <c:out value="${lesson.startDatetime}" /></p>
                             <p>Duration: <c:out value="${lesson.durationMinutes}" /> minutes</p>
                             <p><c:out value="${lesson.description}" /></p>
+                            <form action="<c:url value='/enroll' />" method="post">
+                                <input type="hidden" name="lessonId" value="${lesson.id}">
+                                <button type="submit">Sign Up</button>
+                            </form>
                         </div>
                     </c:forEach>
                 </div>
