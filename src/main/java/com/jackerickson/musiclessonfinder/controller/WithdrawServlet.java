@@ -16,6 +16,16 @@ import java.io.IOException;
 @WebServlet("/withdraw")
 public class WithdrawServlet extends BaseUserServlet {
 
+    /**
+     * Removes the logged-in student's enrollment in a lesson,
+     * then redirects to the student profile page.
+     * Students can only withdraw from their own enrollments.
+     *
+     * @param req the HTTP request, with the enrollmentId parameter
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -47,6 +57,7 @@ public class WithdrawServlet extends BaseUserServlet {
         }
 
         enrollmentDao.delete(enrollment);
+        logger.info("Student {} withdrew from lesson {}", student.getId(), enrollment.getLesson().getId());
 
         resp.sendRedirect(req.getContextPath() + "/studentProfile");
     }

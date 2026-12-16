@@ -19,6 +19,16 @@ import java.util.List;
 @WebServlet("/enroll")
 public class EnrollmentServlet extends BaseUserServlet {
 
+    /**
+     * Signs the logged-in student up for a lesson, then redirects to the student profile page.
+     * Visitors who aren't logged in are sent to log in, teachers are shown an error,
+     * and students can't sign up for the same lesson twice.
+     *
+     * @param req the HTTP request, with the lessonId parameter
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -74,6 +84,7 @@ public class EnrollmentServlet extends BaseUserServlet {
         }
 
         enrollmentDao.insert(new Enrollment(student, lesson));
+        logger.info("Student {} signed up for lesson {}", student.getId(), lesson.getId());
 
         resp.sendRedirect(req.getContextPath() + "/studentProfile");
     }

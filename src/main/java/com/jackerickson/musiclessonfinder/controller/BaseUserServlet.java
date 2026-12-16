@@ -12,10 +12,15 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 /**
  * Shared code for servlets that need the logged-in user.
  */
 public abstract class BaseUserServlet extends HttpServlet {
+
+    protected final Logger logger = LogManager.getLogger(this.getClass());
 
     /**
      * Gets the logged-in user.
@@ -118,6 +123,7 @@ public abstract class BaseUserServlet extends HttpServlet {
     protected void showError(HttpServletRequest req, HttpServletResponse resp,
                              int status, String message)
             throws ServletException, IOException {
+        logger.warn("Showing {} error to user: {}", status, message);
 
         resp.setStatus(status);
         req.setAttribute("errorMessage", message);

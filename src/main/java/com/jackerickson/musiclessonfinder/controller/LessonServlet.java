@@ -15,13 +15,18 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
 /**
- * Creates and updates the logged-in teacher's lessons.
+ * Creates, updates and deletes the logged-in teacher's lessons.
  */
 @WebServlet("/lessonForm")
 public class LessonServlet extends BaseUserServlet {
 
     /**
      * Shows the lesson form, filled in when editing an existing lesson.
+     *
+     * @param req the HTTP request, with an optional lessonId parameter for editing
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -48,7 +53,14 @@ public class LessonServlet extends BaseUserServlet {
     }
 
     /**
-     * Creates a new lesson, updates an existing one, or deletes one.
+     * Creates a new lesson, updates an existing one, or deletes one,
+     * then redirects to the teacher profile page.
+     *
+     * @param req the HTTP request, with the lesson form fields, or the
+     *            lessonId and delete parameters when deleting
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -70,6 +82,7 @@ public class LessonServlet extends BaseUserServlet {
 
             GenericDao<Lesson> lessonDao = new GenericDao<>(Lesson.class);
             lessonDao.delete(lesson);
+            logger.info("Teacher {} deleted lesson {}", teacher.getId(), lesson.getId());
 
             resp.sendRedirect(req.getContextPath() + "/teacherProfile");
             return;
@@ -136,8 +149,10 @@ public class LessonServlet extends BaseUserServlet {
 
         if (lesson.getId() == null) {
             lessonDao.insert(lesson);
+            logger.info("Teacher {} created lesson {}", teacher.getId(), lesson.getId());
         } else {
             lessonDao.update(lesson);
+            logger.info("Teacher {} updated lesson {}", teacher.getId(), lesson.getId());
         }
 
         resp.sendRedirect(req.getContextPath() + "/teacherProfile");

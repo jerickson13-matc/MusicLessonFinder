@@ -11,9 +11,10 @@ import org.hibernate.query.criteria.HibernateCriteriaBuilder;
 import java.util.List;
 
 /**
- * The type Generic dao.
+ * Reusable Hibernate DAO that provides create, read, update, delete and
+ * search operations for any entity type.
  *
- * @param <T> the type parameter
+ * @param <T> the entity type
  */
 public class GenericDao<T> {
     private Class<T> type;
@@ -40,7 +41,7 @@ public class GenericDao<T> {
     /**
      * Gets all entities of a given type.
      *
-     * @return the all
+     * @return all entities of this type
      */
     public List<T> getAll() {
         Session session = getSession();
@@ -57,7 +58,7 @@ public class GenericDao<T> {
      * Gets entity by id.
      *
      * @param id the id
-     * @return the by id
+     * @return the entity, or null if none has that id
      */
     public T getById(long id) {
         Session session = getSession();

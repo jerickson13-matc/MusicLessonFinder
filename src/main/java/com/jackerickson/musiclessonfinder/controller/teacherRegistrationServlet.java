@@ -21,6 +21,11 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
 
     /**
      * Shows the teacher form, filled in with the teacher's info if they already have a profile.
+     *
+     * @param req the HTTP request
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -43,7 +48,14 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
     }
 
     /**
-     * Creates a new teacher profile, or updates the existing one.
+     * Creates a new teacher profile, or updates the existing one, then redirects
+     * to the teacher profile page. The ZIP code is looked up with Geocodio to
+     * save the teacher's location for lesson searches.
+     *
+     * @param req the HTTP request, with the teacher form fields
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -131,6 +143,7 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
         try {
             location = geocodioDao.getCoordinates(zipCode);
         } catch (Exception e) {
+            logger.error("Unable to look up ZIP code " + zipCode, e);
             showError(req, resp, HttpServletResponse.SC_BAD_GATEWAY, "Unable to look up ZIP code. Please try again.");
             return;
         }
@@ -149,9 +162,11 @@ public class TeacherRegistrationServlet extends BaseUserServlet {
 
         if (isNewTeacher) {
             teacherDao.insert(teacher);
+            logger.info("User {} registered as a teacher", user.getId());
             req.getSession().setAttribute("accountType", "teacher");
         } else {
             teacherDao.update(teacher);
+            logger.info("Teacher {} updated their profile", teacher.getId());
         }
 
         resp.sendRedirect(req.getContextPath() + "/teacherProfile");

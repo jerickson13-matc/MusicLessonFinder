@@ -18,6 +18,11 @@ public class StudentRegistrationServlet extends BaseUserServlet {
 
     /**
      * Shows the student form, filled in with the student's info if they already have a profile.
+     *
+     * @param req the HTTP request
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
@@ -40,7 +45,13 @@ public class StudentRegistrationServlet extends BaseUserServlet {
     }
 
     /**
-     * Creates a new student profile, or updates the existing one.
+     * Creates a new student profile, or updates the existing one,
+     * then redirects to the student profile page.
+     *
+     * @param req the HTTP request, with the student form fields
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -90,9 +101,11 @@ public class StudentRegistrationServlet extends BaseUserServlet {
 
         if (isNewStudent) {
             studentDao.insert(student);
+            logger.info("User {} registered as a student", user.getId());
             req.getSession().setAttribute("accountType", "student");
         } else {
             studentDao.update(student);
+            logger.info("Student {} updated their profile", student.getId());
         }
 
         resp.sendRedirect(req.getContextPath() + "/studentProfile");

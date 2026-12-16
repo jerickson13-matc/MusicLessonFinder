@@ -35,13 +35,16 @@ import java.security.spec.RSAPublicKeySpec;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Handles the redirect back from AWS Cognito after login. Exchanges the
+ * authorization code for tokens, validates the ID token, and stores the
+ * user in the session.
+ *
+ * Inspired by: https://stackoverflow.com/questions/52144721/how-to-get-access-token-using-client-credentials-using-java-code
+ */
 @WebServlet(
         urlPatterns = {"/auth"}
 )
-/**
- * Inspired by: https://stackoverflow.com/questions/52144721/how-to-get-access-token-using-client-credentials-using-java-code
- */
-
 public class Auth extends HttpServlet {
     Properties properties;
     String CLIENT_ID;
@@ -55,6 +58,11 @@ public class Auth extends HttpServlet {
 
     private final Logger logger = LogManager.getLogger(this.getClass());
 
+    /**
+     * Loads the Cognito settings and the keys used to verify login tokens.
+     *
+     * @throws ServletException if the Cognito properties were not loaded at startup
+     */
     @Override
     public void init() throws ServletException {
         super.init();
@@ -64,10 +72,13 @@ public class Auth extends HttpServlet {
 
     /**
      * Gets the auth code from the request and exchanges it for a token containing user info.
+     * Finds or creates the matching user, saves them in the session, and redirects new users
+     * to choose an account type and returning users to the home page.
+     *
      * @param req servlet request
      * @param resp servlet response
-     * @throws ServletException
-     * @throws IOException
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -163,11 +174,9 @@ public class Auth extends HttpServlet {
 
 
         logger.debug("Response headers: " + response.headers().toString());
-        logger.debug("Response body: " + response.body().toString());
 
         ObjectMapper mapper = new ObjectMapper();
         TokenResponse tokenResponse = mapper.readValue(response.body().toString(), TokenResponse.class);
-        logger.debug("Id token: " + tokenResponse.getIdToken());
 
         return tokenResponse;
 
@@ -176,9 +185,10 @@ public class Auth extends HttpServlet {
     /**
      * Get values out of the header to verify the token is legit. If it is legit, get the claims from it, such
      * as username.
-     * @param tokenResponse
-     * @return
-     * @throws IOException
+     *
+     * @param tokenResponse the tokens returned by Cognito
+     * @return the verified ID token
+     * @throws IOException if no matching key is found or the public key cannot be created
      */
     private DecodedJWT validate(TokenResponse tokenResponse) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
@@ -279,7 +289,6 @@ public class Auth extends HttpServlet {
             File jwksFile = new File("jwks.json");
             FileUtils.copyURLToFile(jwksURL, jwksFile);
             jwks = mapper.readValue(jwksFile, Keys.class);
-            logger.debug("Keys are loaded. Here's e: " + jwks.getKeys().get(0).getE());
         } catch (IOException ioException) {
             logger.error("Cannot load json..." + ioException.getMessage(), ioException);
         } catch (Exception e) {

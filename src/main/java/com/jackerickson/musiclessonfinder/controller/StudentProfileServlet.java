@@ -17,6 +17,15 @@ import java.util.List;
 @WebServlet("/studentProfile")
 public class StudentProfileServlet extends BaseUserServlet {
 
+    /**
+     * Loads the logged-in student's profile and enrolled lessons,
+     * then forwards to the student profile page.
+     *
+     * @param req the HTTP request
+     * @param resp the HTTP response
+     * @throws ServletException if the request cannot be forwarded
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
