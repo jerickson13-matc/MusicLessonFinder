@@ -4,7 +4,7 @@
 
     <c:choose>
         <c:when test="${sessionScope.accountType == 'student'}">
-            <a href="<c:url value='/studentProfile.jsp' />">My Profile</a>
+            <a href="<c:url value='/studentProfile' />">My Profile</a>
         </c:when>
         <c:when test="${sessionScope.accountType == 'teacher'}">
             <a href="<c:url value='/teacherProfile.jsp' />">My Profile</a>

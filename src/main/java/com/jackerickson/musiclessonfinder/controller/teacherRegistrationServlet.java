@@ -17,7 +17,7 @@ import java.math.BigDecimal;
  * Saves new Teacher profiles to the database.
  */
 @WebServlet("/registerTeacher")
-public class TeacherRegistrationServlet extends BaseRegistrationServlet {
+public class TeacherRegistrationServlet extends BaseUserServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)

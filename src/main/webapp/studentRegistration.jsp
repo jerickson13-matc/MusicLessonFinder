@@ -1,20 +1,17 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Student Registration - Music Lesson Finder</title>
-</head>
-<body>
-    <div class="navbar">
-        <a href="<c:url value='/' />">Music Lesson Finder</a>
-    </div>
+<c:set var="pageTitle" value="${empty student ? 'Student Registration' : 'Edit Profile'}" />
+
+<%@ include file="header.jsp" %>
+<%@ include file="nav.jsp" %>
 
     <div class="container">
-        <h1>Student Registration</h1>
-        <p>Complete your student profile to get started.</p>
+        <h1><c:out value="${pageTitle}" /></h1>
+
+        <c:if test="${empty student}">
+            <p>Complete your student profile to get started.</p>
+        </c:if>
 
         <form action="<c:url value='/registerStudent' />" method="post">
 
@@ -23,6 +20,7 @@
                 <input type="text"
                        id="displayName"
                        name="displayName"
+                       value="<c:out value='${student.displayName}' />"
                        maxlength="100"
                        required>
             </div>
@@ -32,6 +30,7 @@
                 <input type="email"
                        id="contactEmail"
                        name="contactEmail"
+                       value="<c:out value='${student.contactEmail}' />"
                        maxlength="255">
             </div>
 
@@ -40,6 +39,7 @@
                 <input type="tel"
                        id="phoneNumber"
                        name="phoneNumber"
+                       value="<c:out value='${student.phoneNumber}' />"
                        maxlength="20">
             </div>
 
@@ -48,12 +48,12 @@
                 <input type="url"
                        id="profilePictureUrl"
                        name="profilePictureUrl"
+                       value="<c:out value='${student.profilePictureUrl}' />"
                        maxlength="500">
             </div>
 
-            <button type="submit">Complete Registration</button>
+            <button type="submit">${empty student ? 'Complete Registration' : 'Save Changes'}</button>
 
         </form>
     </div>
-</body>
-</html>
+<%@ include file="footer.jsp" %>

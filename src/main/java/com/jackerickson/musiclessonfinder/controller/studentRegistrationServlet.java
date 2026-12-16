@@ -11,18 +11,50 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Saves new Student profiles to the database.
+ * Creates and updates Student profiles.
  */
 @WebServlet("/registerStudent")
-public class StudentRegistrationServlet extends BaseRegistrationServlet {
+public class StudentRegistrationServlet extends BaseUserServlet {
 
+    /**
+     * Shows the student form, filled in with the student's info if they already have a profile.
+     */
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+
+        User user = getLoggedInUser(req, resp);
+
+        if (user == null) {
+            return;
+        }
+
+        // Teachers can't use the student form
+        if (user.getTeacher() != null) {
+            resp.sendRedirect(req.getContextPath() + "/");
+            return;
+        }
+
+        req.setAttribute("student", user.getStudent());
+        req.getRequestDispatcher("/studentRegistration.jsp").forward(req, resp);
+    }
+
+    /**
+     * Creates a new student profile, or updates the existing one.
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        User user = getUserToRegister(req, resp);
+        User user = getLoggedInUser(req, resp);
 
         if (user == null) {
+            return;
+        }
+
+        // Teachers can't use the student form
+        if (user.getTeacher() != null) {
+            resp.sendRedirect(req.getContextPath() + "/");
             return;
         }
 
@@ -38,22 +70,31 @@ public class StudentRegistrationServlet extends BaseRegistrationServlet {
                 || (profilePictureUrl != null && profilePictureUrl.length() > 500)) {
 
             showError(req, resp, HttpServletResponse.SC_BAD_REQUEST,
-                    "Invalid student registration information. Please check your entries.");
+                    "Invalid student information. Please check your entries.");
             return;
         }
 
-        Student student = new Student();
-        student.setUser(user);
+        Student student = user.getStudent();
+        boolean isNewStudent = student == null;
+
+        if (isNewStudent) {
+            student = new Student();
+            student.setUser(user);
+        }
         student.setDisplayName(displayName.trim());
         student.setContactEmail(contactEmail);
         student.setPhoneNumber(phoneNumber);
         student.setProfilePictureUrl(profilePictureUrl);
 
         GenericDao<Student> studentDao = new GenericDao<>(Student.class);
-        studentDao.insert(student);
 
-        req.getSession().setAttribute("accountType", "student");
+        if (isNewStudent) {
+            studentDao.insert(student);
+            req.getSession().setAttribute("accountType", "student");
+        } else {
+            studentDao.update(student);
+        }
 
-        resp.sendRedirect(req.getContextPath() + "/studentProfile.jsp");
+        resp.sendRedirect(req.getContextPath() + "/studentProfile");
     }
 }
