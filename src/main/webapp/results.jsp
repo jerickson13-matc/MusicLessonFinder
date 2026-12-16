@@ -36,6 +36,10 @@
                         <div class="lesson-card">
                             <h3><c:out value="${lesson.title}" /></h3>
                             <p>Teacher: <c:out value="${lesson.teacher.displayName}" /></p>
+                            <form action="<c:url value='/teacher' />" method="get">
+                                <input type="hidden" name="id" value="${lesson.teacher.id}">
+                                <button type="submit">View Teacher Profile</button>
+                            </form>
                             <p>Instrument: <c:out value="${lesson.instrument.name}" /></p>
                             <p>Price: $<c:out value="${lesson.price}" /></p>
                             <p>Date and Time: <c:out value="${lesson.startDatetime}" /></p>
