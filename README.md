@@ -7,6 +7,10 @@ Finding local music teachers can be challenging, as information about instructor
 Music Lesson Finder is a web application designed to connect students with local music teachers. The application allows students to search for lessons by instrument, ZIP code, and distance, similar to Indeed's location-based search. Teachers can create profiles and post lesson listings containing descriptions, pricing, and duration.
 
 The goal of Music Lesson Finder is to make finding local music lessons easier for students while providing teachers with a centralized platform to advertise their services.
+## Demo
+
+[Watch the demo video](https://youtu.be/BmnOdk2-5_Q)
+
 ## Project Technologies/Techniques
 
 - **Security/Authentication**
