@@ -27,3 +27,6 @@
 |12/10/2026–12/13/2026|feedback: search, Auth, test data|9||
 |12/13/2026–12/14/2026|feedback: relationships, Geocodio, dropdown|6||
 |12/15/2026|Peer Review Feedback, student profile|6||
+|12/15/2026–12/16/2026|Teacher profile, lesson create/edit/delete, public teacher profile, sorting|6||
+|12/16/2026|Bootstrap, Javadoc, logging, final AWS deployment|7||
+|12/16/2026|Demo video, presentation prep, README and project plan updates|5||

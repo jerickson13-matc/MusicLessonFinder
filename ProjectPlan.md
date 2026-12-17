@@ -83,12 +83,10 @@
 - [x] Test lesson creation and management
 
 ### Student Lesson Enrollment
-- [x] Add Save Lesson and Sign Up buttons to search results
-- [x] Create `SaveLessonServlet.java`
 - [x] Create `EnrollmentServlet.java`
 - [x] Display enrolled lessons on Student profiles
 - [x] Implement withdrawing from enrolled lessons
-- [x] Test saving and enrollment functionality
+- [x] Test enrollment functionality
 
 ### Bootstrap and Web Application Layout
 - [x] Add Bootstrap to JSP pages
@@ -97,9 +95,9 @@
 - [x] Test page layouts and navigation
 
 ### Final Testing and Submission
-- [ ] Test all application features together
-- [ ] Verify user permissions and fix remaining bugs
-- [ ] Deploy and test the completed application on AWS
-- [ ] Update README, documentation, and time log
-- [ ] Record demonstration video and prepare presentation
-- [ ] Complete final submission
+- [x] Test all application features together
+- [x] Verify user permissions and fix remaining bugs
+- [x] Deploy and test the completed application on AWS
+- [x] Update README, documentation, and time log
+- [x] Record demonstration video and prepare presentation
+- [x] Complete final submission
