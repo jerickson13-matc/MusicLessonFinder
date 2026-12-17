@@ -22,12 +22,12 @@ The goal of Music Lesson Finder is to make finding local music lessons easier fo
 - **Backend**
     - Java
 - **Frontend**
-  - HTML, CSS, JavaScript
+  - HTML, CSS
     - Bootstrap
 - **Logging**
     - Log4j2
 - **Hosting**
-    - AWS
+    - AWS Elastic Beanstalk (Tomcat) and AWS RDS (MySQL)
 - **Unit Testing**
     - JUnit
 - **IDE**
@@ -36,19 +36,18 @@ The goal of Music Lesson Finder is to make finding local music lessons easier fo
 ## Project Features
 
 - User registration and authentication through AWS Cognito
-- Teacher profile creation and management
+- Student and teacher profile creation and management
 - Teachers can create, update, and delete lesson listings
-- Search for music lessons by instrument
-- Search for teachers using a ZIP code and distance radius
-- Sort search results by distance
-- View lesson details
-- View teacher profiles
+- Search for music lessons by instrument, ZIP code, and distance radius
+- Sort search results by distance or price
+- View lesson details and public teacher profiles
+- Students can sign up for lessons and withdraw from them
 
 ## Design
 
 * [User Stories](DesignDocuments/userStories.md)
 * [Screen Design](DesignDocuments/Screens.md)
-* [com.jackerickson.musiclessonfinder.test.util.Database Design](DesignDocuments/MusicLessonFinderERD.png)
+* [Database Design](DesignDocuments/MusicLessonFinderERD.png)
 
 ## [Project Plan](ProjectPlan.md)
 
