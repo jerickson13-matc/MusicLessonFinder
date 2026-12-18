@@ -1,9 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="My Profile" />
+<c:set var="pageTitle" value="My Profile" scope="request" />
 
-<%@ include file="header.jsp" %>
-<%@ include file="nav.jsp" %>
+<c:import url="/header.jsp" />
+<c:import url="/nav.jsp" />
 
 <div class="container">
 
@@ -90,4 +90,4 @@
 
 </div>
 
-<%@ include file="footer.jsp" %>
+<c:import url="/footer.jsp" />

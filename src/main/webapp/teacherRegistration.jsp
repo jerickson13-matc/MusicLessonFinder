@@ -1,10 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<c:set var="pageTitle" value="${empty teacher ? 'Teacher Registration' : 'Edit Profile'}" />
+<c:set var="pageTitle" value="${empty teacher ? 'Teacher Registration' : 'Edit Profile'}" scope="request" />
 
-<%@ include file="header.jsp" %>
-<%@ include file="nav.jsp" %>
+<c:import url="/header.jsp" />
+<c:import url="/nav.jsp" />
 
         <div class="container my-4" style="max-width: 600px;">
             <h1 class="text-center mb-3"><c:out value="${pageTitle}" /></h1>
@@ -85,4 +85,4 @@
 
             </form>
         </div>
-<%@ include file="footer.jsp" %>
+<c:import url="/footer.jsp" />

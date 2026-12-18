@@ -1,9 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="${empty lesson ? 'Create Lesson' : 'Edit Lesson'}" />
+<c:set var="pageTitle" value="${empty lesson ? 'Create Lesson' : 'Edit Lesson'}" scope="request" />
 
-<%@ include file="header.jsp" %>
-<%@ include file="nav.jsp" %>
+<c:import url="/header.jsp" />
+<c:import url="/nav.jsp" />
 
 <div class="container my-4" style="max-width: 600px;">
 
@@ -100,4 +100,4 @@
 
 </div>
 
-<%@ include file="footer.jsp" %>
+<c:import url="/footer.jsp" />
