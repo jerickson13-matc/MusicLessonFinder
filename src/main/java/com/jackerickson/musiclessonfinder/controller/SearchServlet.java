@@ -37,11 +37,11 @@ public class SearchServlet extends HttpServlet {
                          HttpServletResponse response)
             throws ServletException, IOException {
 
-        String instrument = request.getParameter("instrument");
+        String instrumentIdString = request.getParameter("instrument");
         String zipCode = request.getParameter("zipCode");
         String radiusString = request.getParameter("radius");
 
-        if (instrument == null || instrument.trim().isEmpty()
+        if (instrumentIdString == null || !instrumentIdString.matches("[0-9]+")
                 || zipCode == null || !zipCode.matches("[0-9]{5}")
                 || radiusString == null
                 || !radiusString.matches("5|10|25|50")) {
@@ -54,7 +54,7 @@ public class SearchServlet extends HttpServlet {
             return;
         }
 
-        instrument = instrument.trim();
+        long instrumentId = Long.parseLong(instrumentIdString);
         int radius = Integer.parseInt(radiusString);
 
         // Sort by distance unless price was chosen
@@ -98,7 +98,7 @@ public class SearchServlet extends HttpServlet {
         LessonSearchDao searchDao = new LessonSearchDao();
 
         List<Lesson> lessons = searchDao.searchLessons(
-                instrument,
+                instrumentId,
                 location.getLat(),
                 location.getLng(),
                 radius
@@ -110,7 +110,7 @@ public class SearchServlet extends HttpServlet {
         }
 
         request.setAttribute("lessons", lessons);
-        request.setAttribute("instrument", instrument);
+        request.setAttribute("instrumentId", instrumentId);
         request.setAttribute("zipCode", zipCode);
         request.setAttribute("radius", radius);
         request.setAttribute("sort", sort);

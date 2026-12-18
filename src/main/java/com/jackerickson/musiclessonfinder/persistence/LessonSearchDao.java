@@ -19,26 +19,26 @@ public class LessonSearchDao {
     /**
      * Searches for lessons by instrument within a distance of a location.
      *
-     * @param instrument the instrument name
+     * @param instrumentId the instrument id
      * @param latitude the search latitude
      * @param longitude the search longitude
      * @param radiusMiles the search distance in miles
      * @return the matching lessons
      */
-    public List<Lesson> searchLessons(String instrument,
+    public List<Lesson> searchLessons(long instrumentId,
                                       double latitude,
                                       double longitude,
                                       int radiusMiles) {
 
-        List<Instrument> instruments = instrumentDao.getByPropertyEqual("name", instrument);
+        Instrument instrument = instrumentDao.getById(instrumentId);
 
-        if (instruments.isEmpty()) {
+        if (instrument == null) {
             return new ArrayList<>();
         }
 
         List<Lesson> lessons = lessonDao.getByPropertyEqualWithinDistance(
                 "instrument",
-                instruments.get(0),
+                instrument,
                 "teacher",
                 latitude,
                 longitude,
