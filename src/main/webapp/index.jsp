@@ -1,9 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<c:set var="pageTitle" value="Find Lessons" />
+<c:set var="pageTitle" value="Find Lessons" scope="request" />
 
-<%@ include file="header.jsp" %>
-<%@ include file="nav.jsp" %>
+<c:import url="/header.jsp" />
+<c:import url="/nav.jsp" />
 
 <div class="container">
 
@@ -11,8 +11,8 @@
         <h1>Find Music Lessons Near You</h1>
     </div>
 
-    <%@ include file="search.jsp" %>
+    <c:import url="/search.jsp" />
 
 </div>
 
-<%@ include file="footer.jsp" %>
+<c:import url="/footer.jsp" />

@@ -9,8 +9,8 @@
             <select id="instrument" name="instrument" class="form-select" required>
                 <option value="">Select an instrument</option>
                 <c:forEach var="item" items="${instruments}">
-                    <option value="<c:out value='${item.name}' />"
-                        ${item.name == instrument ? 'selected' : ''}>
+                    <option value="${item.id}"
+                        ${item.id == instrumentId ? 'selected' : ''}>
                         <c:out value="${item.name}" />
                     </option>
                 </c:forEach>

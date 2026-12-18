@@ -22,7 +22,7 @@ public class EnrollmentServlet extends BaseUserServlet {
     /**
      * Signs the logged-in student up for a lesson, then redirects to the student profile page.
      * Visitors who aren't logged in are sent to log in, teachers are shown an error,
-     * and students can't sign up for the same lesson twice.
+     * and students can't sign up for the same lesson twice or for a full lesson.
      *
      * @param req the HTTP request, with the lessonId parameter
      * @param resp the HTTP response
@@ -81,6 +81,14 @@ public class EnrollmentServlet extends BaseUserServlet {
                         "You are already signed up for this lesson.");
                 return;
             }
+        }
+
+        List<Enrollment> lessonEnrollments = enrollmentDao.getByPropertyEqual("lesson", lesson);
+
+        if (lessonEnrollments.size() >= lesson.getMaxStudents()) {
+            showError(req, resp, HttpServletResponse.SC_CONFLICT,
+                    "This lesson is full.");
+            return;
         }
 
         enrollmentDao.insert(new Enrollment(student, lesson));

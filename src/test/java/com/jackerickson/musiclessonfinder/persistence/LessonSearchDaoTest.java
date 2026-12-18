@@ -32,7 +32,7 @@ public class LessonSearchDaoTest {
      */
     @Test
     void searchNearbyGuitarLessons() {
-        List<Lesson> lessons = searchDao.searchLessons("Guitar", 43.079575, -89.378389, 25);
+        List<Lesson> lessons = searchDao.searchLessons(1, 43.079575, -89.378389, 25);
 
         assertEquals(1, lessons.size());
         assertEquals("Beginner Guitar", lessons.get(0).getTitle());
@@ -43,7 +43,7 @@ public class LessonSearchDaoTest {
      */
     @Test
     void searchLargerRadius() {
-        List<Lesson> lessons = searchDao.searchLessons("Guitar", 43.079575, -89.378389, 150);
+        List<Lesson> lessons = searchDao.searchLessons(1, 43.079575, -89.378389, 150);
 
         assertEquals(2, lessons.size());
     }
@@ -53,7 +53,7 @@ public class LessonSearchDaoTest {
      */
     @Test
     void searchPianoLessons() {
-        List<Lesson> lessons = searchDao.searchLessons("Piano", 43.079575, -89.378389, 25);
+        List<Lesson> lessons = searchDao.searchLessons(2, 43.079575, -89.378389, 25);
 
         assertEquals(1, lessons.size());
         assertEquals("Beginner Piano", lessons.get(0).getTitle());
